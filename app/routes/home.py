@@ -1,7 +1,8 @@
 """Home screen."""
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse
 
 from .. import repo
 from .dashboard import work_next
@@ -28,3 +29,27 @@ def home(request: Request, conn=Depends(get_db)):
 @router.get("/more")
 def more(request: Request):
     return render(request, "more.html")
+
+
+@router.get("/settings")
+def settings(request: Request, conn=Depends(get_db)):
+    from ..db import DEFAULT_SESSION_TYPES, db_path, get_setting
+    counts = {k: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for k, t in
+              [("sessions", "session"), ("items", "item"), ("sps", "sticking_point"), ("nodes", "node")]}
+    return render(request, "settings.html", session_types=get_setting(conn, "session_types", DEFAULT_SESSION_TYPES),
+                  db_path=db_path(), counts=counts)
+
+
+@router.post("/settings")
+def settings_save(session_types: str = Form(""), conn=Depends(get_db)):
+    from ..db import set_setting
+    types = []
+    for line in session_types.splitlines():
+        line = line.strip()[:100]
+        if line and line not in types:
+            types.append(line)
+    if not types:
+        raise repo.ValidationError("Keep at least one session type.")
+    with conn:
+        set_setting(conn, "session_types", types)
+    return RedirectResponse("/settings?msg=Saved", status_code=303)

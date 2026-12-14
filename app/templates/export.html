@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Export</h1>
+<section class="card">
+  <p>Download all your data ({{ n_sessions }} sessions) as a ZIP of CSV files that open in Excel, Numbers or Google Sheets:</p>
+  <ul class="small">
+    <li><b>sessions.csv</b> and <b>injuries.csv</b>, including injury notes</li>
+    <li><b>items.csv</b>: every drilled and sparring item, marked <i>drilled</i> or <i>sparred</i>, and whether it's part of your game</li>
+    <li><b>sticking_points.csv</b> and <b>sticking_point_history.csv</b></li>
+    <li><b>focus_history.csv</b> and <b>focus_checks.csv</b></li>
+    <li><b>coach_questions.csv</b>, <b>moves.csv</b> and <b>links.csv</b></li>
+  </ul>
+  <a class="btn primary big block" href="/export.zip" download>⬇ Download CSV export</a>
+  <p class="small muted">This is a readable copy of your data. For a full backup you can restore from, use the backup script on the server (see the README).</p>
+</section>
+{% endblock %}

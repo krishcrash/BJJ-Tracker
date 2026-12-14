@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<section class="card">
+  <h2>Session types</h2>
+  <form method="post" action="/settings">
+    <label>One per line, in the order you want them<textarea name="session_types" rows="7">{{ session_types|join('\n') }}</textarea></label>
+    <button class="btn primary">Save</button>
+  </form>
+</section>
+<section class="card">
+  <h2>About your data</h2>
+  <p class="small">Database: <code>{{ db_path }}</code><br>
+    {{ counts.sessions }} sessions · {{ counts.items }} items · {{ counts.sps }} sticking points · {{ counts.nodes }} moves &amp; positions</p>
+  <p class="small muted">Back up with the backup script on the server (see the README). There are no AI features, and nothing leaves your server.</p>
+</section>
+{% endblock %}

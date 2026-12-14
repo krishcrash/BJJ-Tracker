@@ -1,0 +1,9 @@
+{
+  "name": "BJJ Tracker",
+  "short_name": "BJJ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1d2733",
+  "icons": [{ "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
