@@ -1,0 +1,18 @@
+/* Buttons with [data-pick-into] open the move picker and put the chosen id into a hidden
+   input in the same form (name from data-field, default "other_id"). */
+(function () {
+  Picker.setData(window.BJJ.picker);
+  document.querySelectorAll("[data-pick-into]").forEach((btn) => btn.addEventListener("click", () => {
+    const form = btn.closest("form");
+    const field = btn.dataset.field || "other_id";
+    Picker.open({ allowWords: false, onPick: (node) => {
+      if (!node) return;
+      form.querySelector(`[name="${field}"]`).value = node.id;
+      const label = form.querySelector(".pick-label");
+      if (label) label.textContent = node.path;
+      const submit = form.querySelector("[data-pick-submit]");
+      if (submit) submit.hidden = false;
+      if (btn.dataset.autosubmit) form.requestSubmit();
+    } });
+  }));
+})();

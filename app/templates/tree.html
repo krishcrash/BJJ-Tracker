@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seg" role="tablist">
+  <a class="seg-a {{ 'on' if view == 'all' }}" href="/tree?view=all">Everything</a>
+  <a class="seg-a {{ 'on' if view == 'mine' }}" href="/tree?view=mine">★ My game</a>
+</div>
+{% if view == 'mine' and not game.core %}
+<section class="card">
+  <p>You haven't starred anything yet. Open a position or move and tap <b>☆ Part of my game</b>. Starring never changes your history or ratings.</p>
+</section>
+{% else %}
+<section class="card">{% include "_tree.html" %}</section>
+{% endif %}
+<p><a class="btn" href="/moves">Manage moves</a></p>
+{% endblock %}

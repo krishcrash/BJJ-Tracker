@@ -189,3 +189,60 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line
 th { color: var(--muted); font-weight: 600; font-size: .8rem; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-wrap { overflow-x: auto; }
+
+/* tree */
+.seg-a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: var(--tap); text-decoration: none; color: var(--text); font-weight: 600; }
+.seg-a.on { background: var(--accent); color: var(--accent-ink); }
+.tree { font-size: .95rem; }
+.tn > summary, a.tn.leaf { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "name stat go" "bar bar bar"; align-items: center;
+  gap: 2px 8px; padding: 9px 4px 6px; border-bottom: 1px solid var(--line); min-height: var(--tap); cursor: pointer; list-style: none; text-decoration: none; color: var(--text); }
+a.tn.leaf { grid-template-columns: 1fr auto; grid-template-areas: "name stat" "bar bar"; }
+.tn > summary::-webkit-details-marker { display: none; }
+.tn > summary .tn-name::before { content: "▸ "; color: var(--muted); }
+.tn[open] > summary .tn-name::before { content: "▾ "; }
+.tn-name { grid-area: name; }
+.tn.d0 > summary .tn-name { font-weight: 700; }
+.tn.d1 > summary .tn-name { font-weight: 600; }
+.tstat { grid-area: stat; display: flex; gap: 4px; align-items: center; }
+.tn-go { grid-area: go; text-decoration: none; font-size: 1.4rem; padding: 0 8px; color: var(--accent); }
+.databar { grid-area: bar; height: 3px; background: transparent; border-radius: 2px; overflow: hidden; }
+.databar span { display: block; height: 100%; background: var(--muted); opacity: .35; }
+.tn-kids { padding-left: 14px; border-left: 2px solid var(--line); margin-left: 6px; }
+.tn-n { font-size: .78rem; color: var(--muted); min-width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.star { color: #d19a00; }
+.tn.connecting > summary, a.tn.connecting { opacity: .75; border-bottom-style: dashed; }
+.tn.context > summary .tn-name, a.tn.context .tn-name { color: var(--muted); }
+.tlink { display: block; font-size: .82rem; padding: 6px 4px 6px 18px; color: var(--muted); text-decoration: none; }
+.tlink.starred { color: var(--text); font-weight: 600; }
+.tlink.pathlink { font-style: italic; }
+.tlink.weaklink { color: var(--bad); }
+.pill { display: inline-block; min-width: 42px; text-align: center; font-size: .78rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.pill.good { background: var(--good); color: #fff; }
+.pill.lean-good { background: var(--good-bg); color: var(--good); }
+.pill.mixed { background: var(--chip); color: var(--text); }
+.pill.lean-bad { background: var(--bad-bg); color: var(--bad); }
+.pill.bad { background: var(--bad); color: #fff; }
+.pill.nodata { background: transparent; color: var(--muted); border: 1px dashed var(--line); min-width: 24px; }
+.txt-good, .txt-lean-good { color: var(--good); }
+.txt-bad, .txt-lean-bad { color: var(--bad); }
+.legend { margin: 12px 4px 0; line-height: 1.9; }
+
+/* node page */
+.crumbs { margin: 8px 4px 0; }
+.node-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.node-head h1 { margin: 0; }
+.btn.starred { background: #fff4cc; color: #7a5a00; border-color: #e5c766; }
+@media (prefers-color-scheme: dark) { .btn.starred { background: #3a3110; color: #f0c35b; border-color: #6b5a1d; } }
+.mt { margin-top: 12px; }
+.sp-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sp-row.status-solved > a { color: var(--muted); text-decoration: line-through; }
+.status-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.cq { border-bottom: 1px solid var(--line); padding: 6px 0; }
+.cq p { margin: 4px 0; }
+.answer { background: var(--good-bg); padding: 6px 10px; border-radius: 8px; }
+.link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; }
+form.inline { display: inline; }
+.pick-form select { width: auto; display: inline-block; }
+details.card > summary { cursor: pointer; min-height: 30px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.untagged-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }

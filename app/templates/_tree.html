@@ -1,0 +1,39 @@
+{# Recursive move tree. Needs: nodes, info, roots, links_from, view, game, min_n #}
+{% macro stat(nid) -%}
+  {% set i = info[nid] %}{% set s = i.s %}
+  <span class="tstat">
+    {% if s.rated >= min_n %}<span class="pill {{ s.cls }}" title="{{ s.good }} went well of {{ s.rated }} rated">{{ s.rate|pct }}</span>
+    {% elif s.n_items %}<span class="pill nodata" title="Not enough rated data yet">·</span>{% endif %}
+    <span class="tn-n" title="{{ s.n_items }} logged items">{{ s.n_items or '' }}</span>
+    {% if i.sps %}<span class="badge warn" title="Open sticking points">⚠{{ i.sps }}</span>{% endif %}
+    {% if game and game.flags[nid].stale %}<span class="badge" title="Not drilled in {{ 21 }}+ days">⏱</span>{% endif %}
+    {% if game and game.flags[nid].weak %}<span class="badge bad">weak</span>{% endif %}
+  </span>
+  <span class="databar"><span style="width:{{ i.data_w }}%"></span></span>
+{%- endmacro %}
+{% macro links_of(nid) -%}
+  {% for l in links_from.get(nid, []) %}
+    <a class="tlink {{ 'starred' if l.starred }} {{ 'weaklink' if game and l in game.weak_links }} {{ 'pathlink' if game and (l.from_node, l.to_node) in game.path_links and not l.starred }}" href="/nodes/{{ l.to_node }}">→ leads to {{ nodes[l.to_node].name }}{% if l.starred %} ★{% endif %}</a>
+  {% endfor %}
+{%- endmacro %}
+{% macro branch(ids, depth) -%}
+  {% for nid in ids %}{% set n = nodes[nid] %}
+    {% set f = game.flags[nid] if game else None %}
+    {% set cls = ('starred ' if n.starred else '') ~ ('connecting ' if f and f.connecting else '') ~ ('context ' if f and f.context else '') %}
+    {% if n.children_sorted %}
+      <details class="tn d{{ depth }} {{ cls }}" {{ 'open' if game or depth > 0 and info[nid].sps }}>
+        <summary><span class="tn-name">{{ n.name }}{% if n.starred %} <span class="star">★</span>{% endif %}{% if f and f.connecting %} <span class="muted small">(connecting step)</span>{% endif %}</span>{{ stat(nid) }}<a class="tn-go" href="/nodes/{{ nid }}" aria-label="Open {{ n.name }}">›</a></summary>
+        <div class="tn-kids">{{ links_of(nid) }}{{ branch(n.children_sorted, depth + 1) }}</div>
+      </details>
+    {% else %}
+      <a class="tn leaf d{{ depth }} {{ cls }}" href="/nodes/{{ nid }}"><span class="tn-name">{{ n.name }}{% if n.starred %} <span class="star">★</span>{% endif %}{% if f and f.connecting %} <span class="muted small">(connecting step)</span>{% endif %}</span>{{ stat(nid) }}</a>
+      {{ links_of(nid) }}
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}
+<div class="tree">{{ branch(roots, 0) }}</div>
+<p class="legend small muted">
+  <span class="pill good">%</span> how often it went well (green = clearly good, red = clearly struggling, pale = leaning)
+  · <span class="pill nodata">·</span> fewer than {{ min_n }} rated items, so no verdict yet
+  · grey bar = amount of data · ⚠ open sticking points{% if game %} · ⏱ not drilled in 21+ days · <span class="badge bad">weak</span> clearly struggling{% endif %}
+</p>

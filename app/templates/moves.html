@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manage moves</h1>
+<p class="small muted">Browse the <a href="/tree?view=all">move tree</a> and open any position or move to edit, rename, merge, archive or link it.</p>
+<section class="card" id="add">
+  <h2>Add a position, sub-position or move</h2>
+  <form method="post" action="/nodes">
+    <label>Name<input name="name" required placeholder="e.g. Shin grab roll"></label>
+    <label>Goes under<select name="parent_id">
+      <option value="">— top level (new position) —</option>
+      {% for p in positions %}<option value="{{ p.id }}" {{ 'selected' if parent and parent|int == p.id }}>{{ p.path }}</option>{% endfor %}
+    </select></label>
+    <label>Type<select name="kind"><option value="move">Move</option><option value="subposition">Sub-position</option><option value="position">Position (top level)</option></select></label>
+    <label>Plain-English description<textarea name="description" rows="2"></textarea></label>
+    <label>Gi / no-gi<select name="gi_mode"><option value="both">Both</option><option value="gi">Gi only</option><option value="nogi">No-gi only</option></select></label>
+    <button class="btn primary">Add</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Untagged items</h2>
+  <p>{{ n_untagged }} logged item{{ 's' if n_untagged != 1 }} described in your own words with no move linked. <a href="/untagged">Link them</a></p>
+</section>
+<section class="card">
+  <h2>Archived</h2>
+  {% for n in archived %}<a class="row-link" href="/nodes/{{ n.id }}"><strong>{{ n.name }}</strong><span class="muted small">{{ n.path }}</span></a>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+</section>
+{% if merged %}
+<section class="card">
+  <h2>Merged</h2>
+  {% for n in merged %}<p class="small">{{ n.name }} → <a href="/nodes/{{ n.merged_into_id }}">{{ all_nodes[n.merged_into_id].name if all_nodes.get(n.merged_into_id) else '?' }}</a></p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
