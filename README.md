@@ -135,6 +135,38 @@ Backups on the same disk don't survive a dead disk. Copy them somewhere else too
 scp server:BJJ-Tracker/data/backups/bjj-*.sqlite3 ~/bjj-backups/
 ```
 
+### Off-site backups (Google Drive, free)
+
+`scripts/offsite.sh` makes the local backup, then uploads an **encrypted** copy with [rclone](https://rclone.org)
+and keeps a year of copies there. Google Drive's free 15 GB is far more than this needs (Backblaze B2's free
+10 GB works the same way). If Docker needs `sudo` on your server, do everything below with `sudo`, as root, so
+the nightly job finds the rclone settings.
+
+1. Install rclone on the server: `curl https://rclone.org/install.sh | sudo bash`
+2. `sudo rclone config`, then:
+   - `n` (new remote), name `gdrive`, type `drive`, leave client id/secret empty, scope `1` (full access).
+   - "Use web browser to automatically authenticate?" **No** (the server has no screen). It shows a command
+     like `rclone authorize "drive" "…"`: run that on a computer with a browser and rclone installed, log in to
+     Google, and paste the result back.
+   - `n` again, name `bjjcrypt`, type `crypt`, remote `gdrive:bjj-backups`, filename encryption `standard`,
+     and let it **generate** the password(s). **Save them in your password manager**: without them the
+     backups can't be opened.
+3. Test: `sudo scripts/offsite.sh`. It should end with `offsite: OK: … uploaded`. Check with
+   `sudo rclone ls bjjcrypt:` (Google Drive itself only shows scrambled names, which is the point).
+4. Nightly: in `sudo crontab -e`, replace the `backup.sh` line with
+   ```
+   15 3 * * * /path/to/BJJ-Tracker/scripts/offsite.sh >> /path/to/BJJ-Tracker/data/backups/backup.log 2>&1
+   ```
+5. Optional, so you hear about failures: make a free check at [healthchecks.io](https://healthchecks.io)
+   (daily, 1 hour grace) and put its URL in `offsite.env` next to `compose.yaml`:
+   ```
+   BJJ_HEALTHCHECK_URL=https://hc-ping.com/your-uuid
+   ```
+   `offsite.env` can also set `BJJ_REMOTE` (default `bjjcrypt:`) and `BJJ_REMOTE_KEEP_DAYS` (default 365).
+
+**Restoring from Google Drive:** `sudo rclone ls bjjcrypt:` to pick one, then
+`sudo rclone copy bjjcrypt:bjj-20261214-031500.sqlite3 data/backups/` and follow **Restore** below.
+
 ### Restore
 
 ```bash
