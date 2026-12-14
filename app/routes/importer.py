@@ -80,7 +80,7 @@ def _opts_from(form) -> dict:
         "default_gi": form.get("default_gi") if form.get("default_gi") in ("gi", "nogi") else "gi",
         "default_type": (form.get("default_type") or "Class")[:100],
         "default_part": "spar" if form.get("default_part") == "spar" else "drill",
-        "commas": form.get("commas", "1") == "1",
+        "commas": {"1": True, "0": False}.get(form.get("commas"), "auto"),
         "skip_existing": form.get("skip_existing", "1") == "1",
         "sp_mode": form.get("sp_mode") if form.get("sp_mode") in importer.SP_MODES else "recent",
     }
@@ -116,7 +116,7 @@ async def import_preview(request: Request, token: str, conn=Depends(get_db)):
     form = await request.form()
     header, body = importer.parse_csv(text)
     mapping = [form.get(f"col_{i}", "") for i in range(len(header))]
-    opts = _opts_from(form)
+    opts = {**_opts_from(form), "types": _session_types(conn)}
     links = _links_from(form)
     linked = [(t, int(i)) for t, i in zip(form.getlist("ltext"), form.getlist("lid")) if t and str(i).isdigit()]
     ctx = dict(token=token, header=header, mapping=mapping, opts=opts, linked=linked,
@@ -142,7 +142,7 @@ async def import_run(request: Request, token: str, conn=Depends(get_db)):
     form = await request.form()
     header, body = importer.parse_csv(text)
     mapping = [form.get(f"col_{i}", "") for i in range(len(header))]
-    opts = _opts_from(form)
+    opts = {**_opts_from(form), "types": _session_types(conn)}
     built = importer.build(conn, header, body, mapping, opts, _links_from(form))
     if not built["sessions"]:
         return RedirectResponse("/import?msg=" + quote("Nothing to import."), 303)

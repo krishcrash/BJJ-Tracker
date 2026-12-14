@@ -96,7 +96,7 @@ _GUESSES = [  # first match wins; checked against the lower-cased header
     ("date", r"\bdate\b|\bday\b|\bwhen\b"),
     ("sub_bad", r"conceded|tapped by|got tapped|subs? against|caught in"),
     ("sub_good", r"(subs?|submissions?)\b.*\b(landed|got|hit|for|i did)|\blanded\b|tapped (them|people)|my subs|finishes|^\W*(subs?|submissions?)\W*$"),
-    ("struggle", r"struggl|stuck|problem|issue|work on|improve"),
+    ("struggle", r"struggl|stuck|problem|issue|work on|improve|bottleneck|fix|challenge|difficult|weakness"),
     ("spar_bad", r"went (poorly|badly)|\bbad\b|poor|didn.?t work|mistake|negative|weak"),
     ("spar_good", r"went well|\bgood\b|worked|positive|success|strong"),
     ("part", r"drill.*spar|spar.*drill|drilled or|\bpart\b|\bcontext\b"),
@@ -116,6 +116,13 @@ def guess_mapping(header: list[str], body: list[list[str]]) -> list[str]:
     for h in header:
         hl = h.lower()
         out.append(next((k for k, pat in _GUESSES if re.search(pat, hl)), ""))
+    # a column whose values are all gi / no-gi
+    if "gi" not in out:
+        for i, k in enumerate(out):
+            vals = [r[i] for r in body if not is_blank(r[i])]
+            if not k and vals and all(re.fullmatch(r"\W*(no.?)?gi\W*", v, re.I) for v in vals):
+                out[i] = "gi"
+                break
     # a column of dates with an unhelpful header
     if "date" not in out:
         for i, k in enumerate(out):
@@ -230,14 +237,42 @@ def parse_part(s: str, default: str) -> str:
 _BULLET = re.compile(r"^\s*(?:[-*•·–—>]+|\d+[.)])\s*")
 
 
+_EMPTY = re.compile(r"^\W*(none( noted| today| really)?|nothing( noted)?|n/?a|nil|no|-+|unspecified|unknown|tbc|\?)\W*$", re.I)
+
+
+def is_blank(cell: str) -> bool:
+    return not (cell or "").strip() or bool(_EMPTY.match(cell))
+
+
 def split_items(cell: str, commas: bool) -> list[str]:
     seps = r"[\n;•|]" + ("|," if commas else "")
     out = []
     for part in re.split(seps, cell or ""):
         part = _BULLET.sub("", part).strip(" .")
-        if part:
+        if part and not is_blank(part):
             out.append(part[:500])
     return out
+
+
+def _session_type(label: str, types: list[str], default: str) -> tuple[str, str]:
+    """('Morning Class (end of syllabus)', types) -> ('Class', 'Morning Class (end of syllabus)')."""
+    label = (label or "").strip()
+    if not label:
+        return default, ""
+    low = label.lower()
+    for t in types:
+        if t.lower() == low:
+            return t, ""
+    found = []  # the type named first wins: "Morning Class (20 min drilling)" is a Class
+    for t in types:
+        m = re.search(r"\b" + re.escape(t.lower()) + r"\b", low)
+        if m:
+            found.append((m.start(), -len(t), t))
+    if found:
+        return min(found)[2], label
+    if re.fullmatch(r"\W*session\W*", low):
+        return default, ""
+    return default, label
 
 
 # ---------------------------------------------------------------- moves
@@ -283,11 +318,18 @@ def build(conn, header, body, mapping: list[str], opts: dict, links: dict[str, i
     dayfirst = opts.get("dayfirst", True)
     default_gi = opts.get("default_gi", "gi")
     default_type = opts.get("default_type", "Class")
+    types = opts.get("types") or [default_type]
     default_part = opts.get("default_part", "drill")
-    commas = opts.get("commas", True)
+    commas_opt = opts.get("commas", "auto")
+    uses_semis = {i for i in range(len(header)) if any(re.search(r"[;\n•]", r[i]) for r in body)}
+
+    def commas_for(key):
+        if commas_opt == "auto":
+            return not any(i in uses_semis for i in cols.get(key, []))
+        return bool(commas_opt)
 
     def cells(row, key):
-        return [row[i] for i in cols.get(key, []) if row[i]]
+        return [row[i] for i in cols.get(key, []) if not is_blank(row[i])]
 
     def first(row, key):
         c = cells(row, key)
@@ -311,7 +353,7 @@ def build(conn, header, body, mapping: list[str], opts: dict, links: dict[str, i
         })
 
     for rn, row in enumerate(body, start=2):  # row 1 is the header
-        if not any(row[i] for idxs in cols.values() for i in idxs):
+        if not any(not is_blank(row[i]) for idxs in cols.values() for i in idxs):
             continue
         n_rows += 1
         raw_date = first(row, "date")
@@ -326,11 +368,12 @@ def build(conn, header, body, mapping: list[str], opts: dict, links: dict[str, i
                 current = None
                 continue
             gi = parse_gi(first(row, "gi"), default_gi)
-            stype = (first(row, "session_type") or default_type)[:100]
+            label = first(row, "session_type")
+            stype, extra = _session_type(label, types, default_type)
             key = (d.isoformat(), gi, stype.lower())
             if key not in sessions:
                 sessions[key] = {"date": d.isoformat(), "gi": gi, "session_type": stype, "duration_min": None,
-                                 "notes": [], "injury_note": [], "items": [], "rows": []}
+                                 "notes": [extra] if extra else [], "injury_note": [], "items": [], "rows": []}
             current = sessions[key]
         elif current is None:
             errors.append((rn, "No date on this row or the rows above it"))
@@ -350,7 +393,7 @@ def build(conn, header, body, mapping: list[str], opts: dict, links: dict[str, i
                 sess["injury_note"].append(c)
         for key, (part, outcome, sub) in LIST_FIELDS.items():
             for c in cells(row, key):
-                for text in split_items(c, commas):
+                for text in split_items(c, commas_for(key)):
                     add_item(sess, text, part, outcome, sub)
         struggles = cells(row, "struggle")
         move = first(row, "move")
@@ -364,7 +407,7 @@ def build(conn, header, body, mapping: list[str], opts: dict, links: dict[str, i
                 sess["notes"].append(note)
         else:
             for c in struggles:  # session-level "struggled with": sparring that went poorly
-                for text in split_items(c, commas):
+                for text in split_items(c, commas_for("struggle")):
                     add_item(sess, text, "spar", "bad", 0)
             for c in cells(row, "item_note"):
                 if c not in sess["notes"]:

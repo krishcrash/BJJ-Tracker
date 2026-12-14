@@ -45,6 +45,27 @@ def test_cell_parsers():
     assert importer.split_items("Armbar, Triangle", commas=True) == ["Armbar", "Triangle"]
 
 
+def test_placeholders_and_session_types():
+    assert importer.is_blank("None noted") and importer.is_blank(" n/a ") and importer.is_blank("Unspecified")
+    assert not importer.is_blank("None of my sweeps worked")
+    types = ["Class", "Open mat", "Private", "Competition", "Drilling", "Other"]
+    assert importer._session_type("Morning Class (20 min drilling)", types, "Class") == ("Class", "Morning Class (20 min drilling)")
+    assert importer._session_type("open mat", types, "Class") == ("Open mat", "")
+    assert importer._session_type("Session", types, "Class") == ("Class", "")
+    assert importer._session_type("Seminar", types, "Class") == ("Class", "Seminar")
+
+
+def test_semicolon_columns_keep_commas(conn):
+    header, body = _parse('Date,Format,Bottlenecks & Fixes,Injury\n2026-11-12,No-Gi,"gassed out; frames too high, hips free",None noted\n'
+                          '2026-11-13,Unspecified,None noted,\n')
+    m = importer.guess_mapping(header, body)
+    assert m == ["date", "gi", "struggle", "injury"]
+    b = importer.build(conn, header, body, m, {})
+    s1, s2 = b["sessions"]
+    assert [i["description"] for i in s1["items"]] == ["gassed out", "frames too high, hips free"]
+    assert s1["gi"] == "nogi" and s1["injury_note"] == "" and s2["items"] == [] and s2["gi"] == "gi"
+
+
 def test_guess_mapping():
     header, body = _parse(PER_SESSION)
     m = dict(zip(header, importer.guess_mapping(header, body)))
