@@ -59,3 +59,13 @@ def test_coach_questions(client, conn):
     assert client.get("/api/nodes").json()["coach"][str(nid)][0]["a"] == "The far one, then drive."
     client.post(f"/coach/{qid}/delete")
     assert conn.execute("SELECT COUNT(*) FROM coach_question").fetchone()[0] == 0
+
+
+def test_editing_doesnt_reask_focus(client, conn):
+    client.post("/api/sessions", json=example_session(conn))
+    sp = _sp(conn, "kept losing my guard")
+    client.post(f"/sticking/{sp}/focus")
+    s = client.get("/api/sessions/1").json()
+    s["notes"] = "typo fixed"
+    r = client.put("/api/sessions/1", json=s)
+    assert r.json()["redirect"] == "/sessions/1?msg=Saved"

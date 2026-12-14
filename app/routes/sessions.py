@@ -71,7 +71,11 @@ def log_edit(sid: int, request: Request, conn=Depends(get_db)):
                   last_session_id=_last_session_id(conn, exclude=sid))
 
 
-def _after_save_url(conn, sid: int, new_sps: list[int]) -> str:
+def _after_save_url(conn, sid: int, new_sps: list[int], is_new: bool = True) -> str:
+    """New session: review page if there are new sticking points or a focus to check in on.
+    Edited session: only if it created new sticking points (don't re-ask the focus check)."""
+    if not is_new and not new_sps:
+        return f"/sessions/{sid}?msg=Saved"
     has_spar = conn.execute("SELECT 1 FROM item WHERE session_id=? AND part='spar'", (sid,)).fetchone()
     has_focus = conn.execute("SELECT 1 FROM focus WHERE ended_at IS NULL").fetchone()
     if new_sps or (has_spar and has_focus):
@@ -91,7 +95,7 @@ async def api_create(request: Request, conn=Depends(get_db)):
 async def api_update(sid: int, request: Request, conn=Depends(get_db)):
     data = await request.json()
     sid, new_sps = repo.save_session(conn, data, sid)
-    return {"id": sid, "new_sticking_points": new_sps, "redirect": _after_save_url(conn, sid, new_sps)}
+    return {"id": sid, "new_sticking_points": new_sps, "redirect": _after_save_url(conn, sid, new_sps, is_new=False)}
 
 
 @router.get("/api/sessions/{sid}")
