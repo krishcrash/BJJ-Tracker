@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumbs small"><a href="/sticking">Sticking points</a></p>
+<section class="card">
+  <h1>⚠ {{ sp.title }}</h1>
+  <p class="small muted">{% if sp.node_id and nodes.get(sp.node_id) %}<a href="/nodes/{{ sp.node_id }}">{{ nodes[sp.node_id].path }}</a>{% else %}No move linked{% endif %}
+    · came up {{ sp.n_occ }}×{% if sp.last_seen %}, last {{ sp.last_seen|nice_date }}{% endif %}</p>
+  <form method="post" action="/sticking/{{ sp.id }}/status">
+    <div class="seg three">
+      {% for st in ['struggling','improving','solved'] %}<label><input type="radio" name="status" value="{{ st }}" {{ 'checked' if sp.status == st }} onchange="this.form.requestSubmit()"><span>{{ st|capitalize }}</span></label>{% endfor %}
+    </div>
+    <details><summary class="small">Add a note with the update</summary>
+      <textarea name="note" rows="2" placeholder="e.g. got it twice tonight by keeping my knee in"></textarea>
+      <button class="btn small">Save status + note</button></details>
+  </form>
+  <div class="focus-actions">
+  {% if sp.focus_id %}
+    <form method="post" action="/focus/{{ sp.focus_id }}/end"><input type="hidden" name="back" value="/sticking/{{ sp.id }}"><span class="badge info">🎯 Current focus</span> <button class="btn small ghost">End focus</button></form>
+  {% elif sp.status != 'solved' %}
+    {% if n_focus < max_focus %}
+    <form method="post" action="/sticking/{{ sp.id }}/focus"><button class="btn">🎯 Make this a focus</button></form>
+    {% else %}<p class="small muted">You already have {{ max_focus }} focus points. <a href="/focus">End one</a> to focus on this.</p>{% endif %}
+  {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>When it came up</h2>
+  {% if occurrences %}<ul class="ro-list">{% for it in occurrences %}
+    <li class="small muted"><a href="/sessions/{{ it.sid }}">{{ it.date|nice_date }}</a></li>{% include "_item_line.html" %}{% endfor %}</ul>
+  {% else %}<p class="muted">No logged items.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>History</h2>
+  <ul class="timeline">
+  {% for h in history %}<li><b>{{ h.status }}</b> <span class="muted small">{{ h.changed_at|nice_dt }}</span>{% if h.note %}<br><span class="small">{{ h.note }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+
+{% if focus_hist %}
+<section class="card">
+  <h2>Focus history</h2>
+  {% for f in focus_hist %}
+    <p class="small">{{ f.started_at|nice_dt }} → {{ f.ended_at|nice_dt if f.ended_at else 'now' }}</p>
+    <p>{% for c in f.checks %}<span class="badge {{ 'good' if c.result == 'worked' else 'info' if c.result == 'tried' else '' }}" title="{{ c.date }}">{{ c.result.replace('_',' ') }}</span> {% else %}<span class="muted small">No checks yet.</span>{% endfor %}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if questions %}
+<section class="card">
+  <h2>Coach notes on {{ nodes[sp.node_id].name }}</h2>
+  {% for q in questions %}<p><b>Q:</b> {{ q.question }}{% if q.answer %}<br><b>Coach:</b> {{ q.answer|nl2br }}{% endif %}</p>{% endfor %}
+</section>
+{% endif %}
+
+<details class="card">
+  <summary><b>Edit or merge</b></summary>
+  <form method="post" action="/sticking/{{ sp.id }}/edit" class="pick-form">
+    <label>Title<input name="title" value="{{ sp.title }}" required></label>
+    <input type="hidden" name="node_id" value="{{ sp.node_id or '' }}">
+    <p class="small">Move: <span class="pick-label">{{ nodes[sp.node_id].path if sp.node_id and nodes.get(sp.node_id) else 'none' }}</span>
+      <button type="button" class="link-btn" data-pick-into data-field="node_id">change</button></p>
+    <button class="btn primary">Save</button>
+  </form>
+  {% if others %}
+  <hr>
+  <form method="post" action="/sticking/{{ sp.id }}/merge" onsubmit="return confirm('Merge into the chosen sticking point? Its history and occurrences are combined.')">
+    <h3>Same as another sticking point?</h3>
+    <select name="target_id">{% for o in others %}<option value="{{ o.id }}">{{ o.title }}</option>{% endfor %}</select>
+    <button class="btn danger">Merge into it</button>
+  </form>
+  {% endif %}
+</details>
+{% include "_picker.html" %}
+{% endblock %}
+{% block scripts %}
+<script>window.BJJ = { picker: {{ picker|tojson }} };</script>
+<script src="/static/picker.js?v=1"></script>
+<script src="/static/pickform.js?v=1"></script>
+{% endblock %}

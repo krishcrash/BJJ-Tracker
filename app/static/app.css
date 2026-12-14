@@ -246,3 +246,7 @@ form.inline { display: inline; }
 details.card > summary { cursor: pointer; min-height: 30px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .untagged-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timeline { list-style: none; padding: 0 0 0 14px; border-left: 2px solid var(--line); margin: 0; }
+.timeline li { margin: 0 0 10px; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.focus-actions { margin-top: 12px; }
