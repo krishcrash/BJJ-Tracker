@@ -251,3 +251,34 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .timeline li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .focus-actions { margin-top: 12px; }
 .cand { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+
+/* dashboard */
+.jump { margin: 0 0 6px; }
+.jump .chip { text-decoration: none; min-height: 32px; }
+.row-between { display: flex; justify-content: space-between; align-items: baseline; }
+.small-seg .seg-a { min-height: 38px; font-size: .9rem; }
+ol.work { padding-left: 22px; margin: 0; }
+ol.work > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.work-head { display: flex; justify-content: space-between; gap: 8px; }
+.score { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); font-size: .85rem; }
+ul.why { margin: 4px 0 0; padding-left: 16px; font-size: .82rem; color: var(--muted); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .two-col { grid-template-columns: 1fr; } }
+p.rank { margin: 6px 0; }
+.stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; margin-top: 6px; }
+.stack span { display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; min-width: 18px; }
+.s-good { background: var(--good); color: #fff; }
+.s-mid { background: var(--good-bg); color: var(--good); }
+.s-none { background: var(--chip); color: var(--muted); }
+ul.how li { margin: 6px 0; }
+svg.chart { width: 100%; height: auto; display: block; margin: 8px 0; overflow: visible; }
+svg.chart .grid { stroke: var(--line); stroke-width: 1; }
+svg.chart .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .6; }
+svg.chart .base { stroke: var(--muted); stroke-width: 1; }
+svg.chart .ax { fill: var(--muted); font-size: 9px; }
+svg.chart .val { fill: var(--text); font-size: 10px; font-weight: 700; }
+svg.chart .bar { fill: var(--accent); }
+svg.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+svg.chart .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+svg.chart .hit { fill: transparent; }
+svg.chart .hit:hover { fill: var(--text); opacity: .05; }

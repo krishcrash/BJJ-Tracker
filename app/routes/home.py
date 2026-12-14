@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends, Request
 
 from .. import repo
+from .dashboard import work_next
 from ..db import get_db
 from ..web import render
 
@@ -21,7 +22,7 @@ def home(request: Request, conn=Depends(get_db)):
     n_open_sps = conn.execute(
         "SELECT COUNT(*) FROM sticking_point WHERE status IN ('struggling','improving')").fetchone()[0]
     return render(request, "home.html", week=week, recent=recent, focuses=repo.active_focus(conn),
-                  open_q=open_q, n_open_sps=n_open_sps, work_next=[])
+                  open_q=open_q, n_open_sps=n_open_sps, work_next=work_next(conn, 3))
 
 
 @router.get("/more")

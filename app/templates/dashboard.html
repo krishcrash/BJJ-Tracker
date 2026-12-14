@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<nav class="chips jump small">
+  <a class="chip" href="#work-next">Work on next</a><a class="chip" href="#focus">Focus</a><a class="chip" href="#tree">Tree</a>
+  <a class="chip" href="#sticking">Sticking points</a><a class="chip" href="#strong-weak">Strong / weak</a>
+  <a class="chip" href="#progress">Progress</a><a class="chip" href="#dvs">Drilling vs sparring</a>
+  <a class="chip" href="#frequency">Frequency</a><a class="chip" href="#how">How it's calculated</a>
+</nav>
+
+<section class="card" id="work-next">
+  <h2>Work on next</h2>
+  {% if work %}
+  <ol class="work">
+    {% for w in work %}
+    <li>
+      <div class="work-head"><a href="{{ w.url }}"><b>{{ w.title }}</b></a> <span class="score" title="priority score">{{ w.score }}</span></div>
+      <div class="small muted">{{ w.kind }}{% if w.extra %} · {{ w.extra }}{% endif %}</div>
+      <ul class="why">{% for r in w.reasons %}<li>{% if r.pts %}+{{ r.pts }} {% endif %}{{ r.label }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">Nothing stands out yet. Log a few sessions, struggle with something, or star your game.</p>{% endif %}
+  <p class="small"><a href="#how">How this is calculated</a></p>
+</section>
+
+<section class="card" id="focus">
+  <h2>🎯 Current focus</h2>
+  {% for f in focuses %}
+    <div class="sp-row"><a href="/sticking/{{ f.sticking_point_id }}"><b>{{ f.title }}</b></a>
+      <div class="focus-bars small">
+        {% if f.checks %}
+        <span>Tried in <b>{{ f.counts.tried + f.counts.worked }}</b> of {{ f.checks }} sessions</span> · <span>worked <b>{{ f.counts.worked }}</b></span> · <span>not tried {{ f.counts.not_tried }}</span>
+        <div class="stack" role="img" aria-label="worked {{ f.counts.worked }}, tried {{ f.counts.tried }}, not tried {{ f.counts.not_tried }}">
+          {% for k, cls in [('worked','s-good'),('tried','s-mid'),('not_tried','s-none')] %}{% if f.counts[k] %}<span class="{{ cls }}" style="flex:{{ f.counts[k] }}" title="{{ k.replace('_',' ') }}: {{ f.counts[k] }}">{{ f.counts[k] }}</span>{% endif %}{% endfor %}
+        </div>
+        {% else %}<span class="muted">No sparring sessions logged since you set it.</span>{% endif %}
+      </div></div>
+  {% else %}<p class="muted">No focus set. <a href="/focus">Choose one or two</a>.</p>{% endfor %}
+</section>
+
+<section class="card" id="tree">
+  <div class="row-between"><h2>Move tree</h2><a class="small" href="/tree?view={{ t_view }}">open full tree →</a></div>
+  <div class="seg small-seg">
+    <a class="seg-a {{ 'on' if t_view == 'all' }}" href="/tree?view=all">Everything</a>
+    <a class="seg-a {{ 'on' if t_view == 'mine' }}" href="/tree?view=mine">★ My game</a>
+  </div>
+  {% if t_view == 'mine' and not t_game.core %}<p class="muted">Nothing starred yet.</p>
+  {% else %}
+  {% with nodes=t_nodes, info=t_info, roots=t_roots, links_from=t_links_from, view=t_view, game=t_game, min_n=t_min_n %}{% include "_tree.html" %}{% endwith %}
+  {% endif %}
+</section>
+
+<section class="card" id="sticking">
+  <h2>Sticking points</h2>
+  <p class="small muted">{{ sps|selectattr('status','equalto','struggling')|list|length }} struggling · {{ sps|selectattr('status','equalto','improving')|list|length }} improving · {{ n_solved }} solved</p>
+  {% for sp in sps[:10] %}
+    <div class="sp-row status-{{ sp.status }}"><a href="/sticking/{{ sp.id }}">{{ sp.title }}</a>
+      <span class="muted small">{{ sp.status }} · came up {{ sp.n_occ }}×{% if sp.node_id and all_nodes.get(sp.node_id) %} · {{ all_nodes[sp.node_id].name }}{% endif %}</span></div>
+  {% else %}<p class="muted">None open.</p>{% endfor %}
+  {% if sps|length > 10 %}<p><a href="/sticking">All {{ sps|length }} open →</a></p>{% endif %}
+  <details class="small"><summary>Opened vs solved by month</summary>
+    <div class="table-wrap"><table><tr><th></th>{% for m in prog.months %}<th class="num">{{ month_lbl(m) }}</th>{% endfor %}</tr>
+      <tr><td>Opened</td>{% for v in prog.opened %}<td class="num">{{ v or '' }}</td>{% endfor %}</tr>
+      <tr><td>Solved</td>{% for v in prog.solved %}<td class="num">{{ v or '' }}</td>{% endfor %}</tr></table></div>
+  </details>
+</section>
+
+<section class="card" id="strong-weak">
+  <h2>Strongest and weakest</h2>
+  <p class="small muted">Only areas with at least {{ min_n }} rated items. Ranked by the cautious end of the success rate, so a lucky 2/2 can't top the list.
+    {% if rank.thin %}{{ rank.thin }} more have some data but not enough yet.{% endif %}</p>
+  <div class="two-col">
+    <div><h3>Strongest</h3>
+      {% for nid, s in rank.strongest %}<p class="rank"><a href="/nodes/{{ nid }}">{{ all_nodes[nid].name }}</a> <span class="pill {{ s.cls }}">{{ s.rate|pct }}</span> <span class="muted small">{{ s.good }}/{{ s.rated }}{% if s.conf == 'early' %} · early{% endif %}</span></p>
+      {% else %}<p class="muted small">Not enough data yet.</p>{% endfor %}</div>
+    <div><h3>Weakest</h3>
+      {% for nid, s in rank.weakest %}<p class="rank"><a href="/nodes/{{ nid }}">{{ all_nodes[nid].name }}</a> <span class="pill {{ s.cls }}">{{ s.rate|pct }}</span> <span class="muted small">{{ s.good }}/{{ s.rated }}{% if s.conf == 'early' %} · early{% endif %}</span></p>
+      {% else %}<p class="muted small">Not enough data yet.</p>{% endfor %}</div>
+  </div>
+  {% if rank.positions %}
+  <h3>By position</h3>
+  <table>{% for nid, s in rank.positions %}<tr><td><a href="/nodes/{{ nid }}">{{ all_nodes[nid].name }}</a></td><td class="num"><span class="pill {{ s.cls }}">{{ s.rate|pct }}</span></td><td class="num muted small">{{ s.good }}/{{ s.rated }}</td></tr>{% endfor %}</table>
+  {% endif %}
+</section>
+
+<section class="card" id="progress">
+  <h2>Progress over time</h2>
+  <p class="small muted">Share of rated items that went well each month (drilling and sparring). Months with fewer than {{ min_n }} rated items are left as gaps. Dashed line = 50%.</p>
+  {{ prog_chart }}
+  <details class="small"><summary>Table and by-position view</summary>
+    <div class="table-wrap"><table>
+      <tr><th></th>{% for m in prog.months %}<th class="num">{{ month_lbl(m) }}</th>{% endfor %}</tr>
+      <tr><td>All</td>{% for c in prog.overall %}<td class="num">{% if c.rate is not none %}<span class="pill {{ c.cls }}">{{ c.rate|pct }}</span>{% elif c.n %}<span class="muted">{{ c.good }}/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>
+      {% for row in prog.positions %}<tr><td>{{ row.node.name }}</td>{% for c in row.cells %}<td class="num">{% if c.rate is not none %}<span class="pill {{ c.cls }}">{{ c.rate|pct }}</span>{% elif c.n %}<span class="muted">{{ c.good }}/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+    </table></div>
+    <p class="muted">Grey "a/b" = some data, not enough for a percentage.</p>
+  </details>
+</section>
+
+<section class="card" id="dvs">
+  <h2>Drilling vs sparring</h2>
+  <p class="small">{{ dvs.total_drill }} drilled items · {{ dvs.total_spar }} sparring items (tagged to a move)</p>
+  {% if dvs.flagged %}
+  <h3>Worth a look</h3>
+  {% for r in dvs.flagged %}<p class="rank"><a href="/nodes/{{ r.node.id }}">{{ r.node.name }}</a>
+    {% for f in r.flags %}<span class="badge warn">{{ f }}</span> {% endfor %}
+    <span class="muted small">drilled {{ r.s.drill_n }}, sparred {{ r.s.spar_n }}{% if r.s.spar_rated %} ({{ r.s.spar_good }}/{{ r.s.spar_rated }} worked){% endif %}</span></p>{% endfor %}
+  {% else %}<p class="muted small">Nothing flagged: no move drilled 3+ times and never used, and none failing in sparring with 4+ tries.</p>{% endif %}
+  <details class="small"><summary>All moves</summary>
+    <div class="table-wrap"><table>
+      <tr><th>Move</th><th class="num">Drilled</th><th class="num">Drill ok</th><th class="num">Sparred</th><th class="num">Spar ok</th></tr>
+      {% for r in dvs.rows %}<tr><td><a href="/nodes/{{ r.node.id }}">{{ r.node.name }}</a></td><td class="num">{{ r.s.drill_n }}</td>
+        <td class="num">{{ r.s.drill_good }}/{{ r.s.drill_rated }}</td><td class="num">{{ r.s.spar_n }}</td><td class="num">{{ r.s.spar_good }}/{{ r.s.spar_rated }}</td></tr>{% endfor %}
+    </table></div>
+  </details>
+</section>
+
+<section class="card" id="frequency">
+  <h2>Training frequency</h2>
+  <div class="stats-row">
+    <div><b>{{ freq.per_week_4 }}</b><span>sessions/week (last 4 wks)</span></div>
+    <div><b>{{ freq.total }}</b><span>sessions in total</span></div>
+    <div><b>{{ freq.hours }}</b><span>mat hours</span></div>
+    <div><b>{{ freq.gi.get('gi', 0) }}/{{ freq.gi.get('nogi', 0) }}</b><span>gi / no-gi</span></div>
+  </div>
+  {{ freq_chart }}
+  <p class="small muted">{% for t, n in freq.types %}{{ t }} {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+  <details class="small"><summary>Table</summary>
+    <table><tr><th>Week of</th><th class="num">Sessions</th><th class="num">Hours</th></tr>
+      {% for w in freq.weeks|reverse %}<tr><td>{{ w.start.strftime('%-d %b %Y') }}</td><td class="num">{{ w.n }}</td><td class="num">{{ w.hours }}</td></tr>{% endfor %}</table>
+  </details>
+</section>
+
+<section class="card" id="untagged">
+  <h2>Untagged and unrated</h2>
+  <p>Of {{ untagged.total }} logged items: <b>{{ untagged.no_move }}</b> have no move linked
+    {% if untagged.no_move %}(<a href="/untagged">link them</a>){% endif %} and <b>{{ untagged.unrated }}</b> weren't marked as went well or struggled.
+    They're counted here only and don't change any rate above.</p>
+</section>
+
+<section class="card" id="how">
+  <h2>How it's calculated</h2>
+  <ul class="small how">
+    <li><b>Success rate</b> = went well ÷ (went well + struggled/went poorly). Landed subs count as went well, conceded as went poorly. Unrated and untagged items are left out.</li>
+    <li><b>Not enough data:</b> under {{ min_n }} rated items shows "·" with no colour and no ranking. {{ min_n }}–{{ solid_n - 1 }} is an "early" signal; {{ solid_n }}+ is solid.</li>
+    <li><b>Colours</b> use a 95% confidence range (Wilson interval). Green: even the cautious estimate is over 50%. Red: even the hopeful estimate is under 50%. Pale: leaning one way, but not certain yet.</li>
+    <li><b>Rolled up:</b> a position includes everything under it.</li>
+    <li><b>Stars</b> ("my game") never change any number. They only filter the tree and add the ×{{ mult }} multiplier below.</li>
+    <li><b>Stale:</b> a starred move not drilled in {{ stale_days }}+ days.</li>
+  </ul>
+  <h3>Work on next score</h3>
+  <table class="small">{% for k, (pts, label) in weights.items() %}<tr><td class="num">+{{ pts }}</td><td>{{ label }}</td></tr>{% endfor %}
+    <tr><td class="num">×{{ mult }}</td><td>if it's part of my game (starred, under something starred, or a connecting step)</td></tr></table>
+  <p class="small muted">"Weak" is only flagged on the most specific move or position that's weak, so a position isn't listed just because one move under it is.</p>
+</section>
+{% endblock %}
