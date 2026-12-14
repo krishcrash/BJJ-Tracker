@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="btn primary big block" href="/log">＋ Log a session</a>
+
+<section class="card focus-card">
+  <h2>🎯 Current focus</h2>
+  {% if focuses %}
+    {% for f in focuses %}
+    <a class="row-link" href="/sticking/{{ f.sticking_point_id }}">
+      <strong>{{ f.title }}</strong>
+      <span class="muted small">
+        {% if f.checks %}tried {{ f.counts.tried + f.counts.worked }} of {{ f.checks }} sessions · worked {{ f.counts.worked }}{% else %}not checked in yet{% endif %}
+      </span>
+    </a>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No focus set. Open a <a href="/sticking">sticking point</a> and tap "Make focus".</p>
+  {% endif %}
+</section>
+
+{% if work_next %}
+<section class="card">
+  <h2>Work on next</h2>
+  <ol class="plain">
+  {% for w in work_next[:3] %}
+    <li><a href="{{ w.url }}">{{ w.title }}</a> <span class="muted small">{{ w.reasons|map(attribute='label')|join(' · ') }}</span></li>
+  {% endfor %}
+  </ol>
+  <a class="small" href="/dashboard#work-next">Full list and how it's worked out →</a>
+</section>
+{% endif %}
+
+<section class="card stats-row">
+  <div><b>{{ week.n }}</b><span>sessions this week</span></div>
+  <div><b>{{ (week.mins / 60)|round(1) }}</b><span>hours this week</span></div>
+  <a href="/sticking"><b>{{ n_open_sps }}</b><span>open sticking points</span></a>
+  <a href="/coach"><b>{{ open_q }}</b><span>questions for coach</span></a>
+</section>
+
+<section class="card">
+  <h2>Recent sessions</h2>
+  {% for s in recent %}
+    <a class="row-link" href="/sessions/{{ s.id }}">
+      <strong>{{ s.date|nice_date }}</strong>
+      <span class="muted small">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}</span>
+    </a>
+  {% else %}
+    <p class="muted">Nothing logged yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

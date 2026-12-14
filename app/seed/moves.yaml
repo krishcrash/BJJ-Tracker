@@ -1,0 +1,487 @@
+# Starter BJJ move list: position > sub-position > move.
+# Loaded once, on the first start of an empty database. After that the tree is yours:
+# edits in the app are never overwritten by this file.
+# gi: both (default) | gi | nogi
+tree:
+  - name: Standing
+    description: Both people on their feet, before anyone has gone to the ground.
+    children:
+      - name: Clinch and collar tie
+        description: Head and arm ties used to control posture and set up attacks.
+        children:
+          - name: Snap down
+            description: Pull their head down as they posture so they fall to their hands, usually into a front headlock.
+          - name: Arm drag
+            description: Pull their arm across your body and step behind it to reach their back or a single leg.
+          - name: Body lock takedown
+            description: Lock hands around their waist, then trip or lift to take them down.
+      - name: Leg attacks
+        description: Shots on the legs.
+        children:
+          - name: Double leg
+            description: Change levels, drive through their hips with both arms around their legs.
+          - name: Single leg
+            description: Grab one leg and finish by running the pipe, tripping or lifting.
+          - name: High crotch
+            description: Shoot your head outside and an arm between their legs; finish like a single or double.
+          - name: Ankle pick
+            description: Pull their head down to plant their weight, then grab the ankle and push them back.
+          - name: Knee tap
+            description: Block their knee with one hand while pulling them over it with the other.
+      - name: Gi throws and trips
+        description: Grip-based takedowns using the jacket.
+        gi: gi
+        children:
+          - name: Collar drag
+            description: Pull them past you by the collar and come up behind them.
+            gi: gi
+          - name: Foot sweep
+            description: Sweep their foot out as they step (de ashi barai).
+            gi: gi
+          - name: Osoto gari
+            description: Step beside them and reap their leg out from behind.
+            gi: gi
+          - name: Seoi nage
+            description: Turn in under their arm and throw them over your shoulder.
+            gi: gi
+      - name: Getting to the ground
+        description: Choosing to go to guard yourself.
+        children:
+          - name: Guard pull
+            description: Grip up and sit to guard safely, without giving them a free pass.
+          - name: Sit to butterfly / seated guard
+            description: Sit down with feet ready to hook, staying connected with your hands.
+
+  - name: Closed guard (bottom)
+    description: You're on your back with your legs locked around their waist.
+    children:
+      - name: Breaking posture
+        description: Bringing them down so they can't stand or pass.
+        children:
+          - name: Pull down with knees
+            description: Pull with your arms and knees together to collapse their posture.
+          - name: Overhook / climbing the guard
+            description: Wrap an arm over theirs and climb your legs high on their back.
+      - name: Closed guard sweeps
+        description: Turning them over from closed guard.
+        children:
+          - name: Scissor sweep
+            description: Knee shield across their belly, chop the near leg and pull them over the top.
+          - name: Hip bump sweep
+            description: Sit up, post a hand, and bump your hips into them to roll them over.
+          - name: Flower sweep
+            description: Control an arm, swing your leg like a pendulum and sweep to mount.
+      - name: Closed guard submissions
+        description: Attacks finished from closed guard.
+        children:
+          - name: Armbar from guard
+            description: Control an arm, swing your hips out, legs over their head and extend.
+          - name: Triangle from guard
+            description: Shoot your leg over their neck with one arm in, lock your legs and squeeze.
+          - name: Kimura from guard
+            description: Figure-four their wrist and rotate the arm behind their back.
+          - name: Guillotine from guard
+            description: Wrap their neck as they come forward, arch and squeeze.
+          - name: Cross collar choke
+            description: Deep collar grips with both hands, pull elbows down to choke.
+            gi: gi
+
+  - name: Closed guard (top)
+    description: You're kneeling or standing inside their locked legs.
+    children:
+      - name: Posture and grips
+        description: Staying safe inside the guard.
+        children:
+          - name: Posture up
+            description: Hands on hips or chest, back straight and head up so they can't break you down.
+          - name: Breaking grips
+            description: Strip their collar and sleeve grips before you try to open the guard.
+      - name: Opening the guard
+        description: Getting their legs unlocked so you can pass.
+        children:
+          - name: Kneeling guard break
+            description: Put one knee in their tailbone, step the other leg back and push the legs open.
+          - name: Standing guard break
+            description: Stand up with good posture and let their weight open the legs.
+
+  - name: Half guard (bottom)
+    description: You're underneath with one of their legs trapped between yours.
+    children:
+      - name: Knee shield
+        description: Your top knee across their body as a frame.
+        children:
+          - name: Frame and recover guard
+            description: Use the knee shield and arm frames to make space and get your full guard back.
+          - name: Switching guard leg
+            description: Swap which leg is on top while keeping their leg trapped, so you don't lose the half guard.
+          - name: Knee shield sweep
+            description: Get under them with the knee shield and tip them over the trapped leg's side.
+      - name: Dog fight
+        description: Up on your elbow and knee with the underhook, chest to chest on your side.
+        children:
+          - name: Get the underhook
+            description: Swim your arm under their armpit, either before they flatten you or as they do.
+          - name: Come up to dog fight
+            description: From the underhook, come up onto your knee beside them.
+          - name: Knee grab takedown
+            description: From dog fight, grab their far knee and drive them over sideways.
+          - name: Shin grab roll
+            description: Grab their trapped shin and roll underneath to tip them over.
+          - name: Dog fight back take
+            description: Use the underhook to get behind them as they defend the sweep.
+          - name: Old school sweep
+            description: Underhook their leg and grab their ankle, then come up on top.
+      - name: Lockdown
+        description: Your legs lace around their trapped leg to stretch it.
+        children:
+          - name: Lockdown entry
+            description: Triangle your legs around their leg and kick out to stretch it.
+          - name: Electric chair sweep
+            description: From lockdown, get under their far leg and split them apart.
+      - name: Deep half
+        description: You're under them, hugging their leg with your whole body.
+        children:
+          - name: Deep half entry
+            description: Slide your head and shoulder under them and wrap the trapped leg.
+          - name: Waiter sweep
+            description: Lift their far leg like a waiter holding a tray and sweep.
+          - name: Homer Simpson sweep
+            description: Come out the back of deep half and come up on top.
+
+  - name: Half guard (top)
+    description: You're on top with one of your legs trapped.
+    children:
+      - name: Flattening them
+        description: Shutting down their underhook and pinning them.
+        children:
+          - name: Crossface and underhook
+            description: Turn their head away with a crossface and take the underhook yourself.
+          - name: Whizzer vs dog fight
+            description: Overhook their underhook arm and sprawl your hips back.
+      - name: Half guard passing
+        description: Getting the trapped leg free.
+        children:
+          - name: Knee slice from half
+            description: Cut your knee across their thigh and slide through to side control.
+          - name: Smash / tripod pass
+            description: Flatten them, base wide and pull your knee free.
+          - name: Backstep pass
+            description: Turn your hips to face their legs and step the trapped leg free.
+
+  - name: Open guard (bottom)
+    description: You're on your back or seated with your legs not locked.
+    children:
+      - name: Butterfly guard
+        description: Seated, with your feet hooked inside their thighs.
+        children:
+          - name: Butterfly sweep
+            description: Underhook one side, fall to that side and lift with the hook.
+          - name: Arm drag to back
+            description: Drag their arm across your body and climb onto their back.
+          - name: Butterfly to X-guard
+            description: Lift them on a hook and slide under into X-guard.
+      - name: De La Riva
+        description: Your outside leg hooks around their lead leg.
+        children:
+          - name: DLR tripod sweep
+            description: Push their hip with one foot and pull the ankle to tip them backwards.
+          - name: Berimbolo
+            description: Invert under them from DLR and come out on their back.
+      - name: Spider and lasso
+        description: Feet on their biceps with sleeve grips.
+        gi: gi
+        children:
+          - name: Lasso sweep
+            description: Wrap your leg around their arm and pull them off balance.
+            gi: gi
+          - name: Triangle from spider
+            description: Kick one arm in and shoot the triangle.
+            gi: gi
+      - name: X-guard and SLX
+        description: Underneath them, entangling one leg.
+        children:
+          - name: Technical stand-up sweep
+            description: Kick their leg out from X-guard and stand up into them.
+          - name: SLX ankle pick sweep
+            description: From single leg X, extend their leg and come up holding the ankle.
+      - name: Guard retention
+        description: Stopping the pass and getting your legs back in front.
+        children:
+          - name: Hip escape and frame
+            description: Frame on their shoulder or hip and shrimp to make room for your knee.
+          - name: Inversion
+            description: Roll onto your shoulders to bring your legs back in front of them.
+          - name: Shin shield
+            description: Put your shin across their hips to keep the distance.
+
+  - name: Guard passing (top)
+    description: Getting past their legs to a pin.
+    children:
+      - name: Standing passes
+        description: Passing from your feet, using speed and angles.
+        children:
+          - name: Toreando
+            description: Grab their knees or pants, push the legs to one side and run around.
+          - name: Leg drag
+            description: Pull their leg across their body and pin their hips sideways.
+          - name: X-pass
+            description: Step diagonally past their guard while pushing their knee down.
+      - name: Pressure passes
+        description: Passing low and heavy.
+        children:
+          - name: Knee slice
+            description: Cut your knee across their thigh to the mat and slide through.
+          - name: Over-under pass
+            description: One arm over a leg and one under, stack them and walk around.
+          - name: Double-under pass
+            description: Both arms under their legs, stack them and pass to the side.
+          - name: Body lock pass
+            description: Lock around their waist, pin their legs and walk your hips past.
+
+  - name: Side control (top)
+    description: You're pinning them across their chest from the side.
+    children:
+      - name: Side control pins
+        description: Keeping them flat.
+        children:
+          - name: Crossface and hip block
+            description: Turn their head away and block their hip so they can't turn in.
+          - name: Kesa gatame / scarf hold
+            description: Sit beside their head, hugging the head and controlling the near arm.
+      - name: Side control attacks
+        description: Submissions from side control.
+        children:
+          - name: Americana
+            description: Pin their bent arm to the mat in a figure-four and rotate it towards their head.
+          - name: Kimura from side
+            description: Figure-four the far arm and rotate it behind them.
+          - name: Arm triangle from side
+            description: Trap their head and arm together and squeeze.
+      - name: Side control transitions
+        description: Moving to better positions.
+        children:
+          - name: Knee on belly transition
+            description: Pop your knee onto their stomach while keeping grips.
+          - name: Mount transition
+            description: Slide your knee across their belly into mount.
+
+  - name: Side control (bottom)
+    description: They're pinning you from the side.
+    children:
+      - name: Side control escapes
+        description: Getting out from under side control.
+        children:
+          - name: Frames and shrimp to guard
+            description: Frame on the neck and hip, shrimp away and put a knee back in.
+          - name: Underhook to knees
+            description: Get the far-side underhook and come up onto your knees.
+          - name: Bridge and roll
+            description: Trap an arm and bridge over your shoulder as they move.
+
+  - name: Mount (top)
+    description: You're sitting on their torso.
+    children:
+      - name: Mount control
+        description: Staying on top.
+        children:
+          - name: Grapevine
+            description: Hook your legs under theirs to stop them bridging.
+          - name: High mount
+            description: Walk your knees up into their armpits.
+          - name: S-mount
+            description: Turn your hips and move one leg up beside their head, setting up the armbar.
+      - name: Mount attacks
+        description: Submissions from mount.
+        children:
+          - name: Armbar from mount
+            description: Trap an arm, swing your leg over their head and fall back.
+          - name: Arm triangle from mount
+            description: Push their arm across their neck, then slide off to the side to finish.
+          - name: Americana from mount
+            description: Pin their wrist to the mat and lever the arm.
+          - name: Ezekiel choke
+            description: Use your sleeve or wrist across their throat from mount.
+          - name: Take the back from mount
+            description: As they turn away, put your hooks in and take the back.
+
+  - name: Mount (bottom)
+    description: They're sitting on your torso.
+    children:
+      - name: Mount escapes
+        description: Getting out from under mount.
+        children:
+          - name: Upa / bridge and roll
+            description: Trap an arm and the foot on the same side, then bridge them over.
+          - name: Elbow-knee escape
+            description: Shrimp and fit your knee inside, recovering half guard or full guard.
+          - name: Heel drag escape
+            description: Drag one heel out from under their leg to recover half guard.
+
+  - name: Back (top)
+    description: You're behind them, controlling their upper body.
+    children:
+      - name: Back control
+        description: Keeping the back.
+        children:
+          - name: Seatbelt
+            description: One arm over their shoulder and one under the armpit, hands locked.
+          - name: Hooks in
+            description: Both heels inside their thighs.
+          - name: Body triangle
+            description: Lock your legs in a figure-four around their waist.
+      - name: Back attacks
+        description: Submissions from the back.
+        children:
+          - name: Rear naked choke
+            description: Your arm under their chin, hand on your other bicep, then squeeze.
+          - name: Bow and arrow choke
+            description: Collar grip and a leg grip, pull apart like a bow.
+            gi: gi
+          - name: Armbar from back
+            description: Swing your leg over their face as they escape to the side.
+          - name: Short choke
+            description: Choke without the full under-the-chin position, using your hand behind their head.
+
+  - name: Back (bottom)
+    description: They've taken your back.
+    children:
+      - name: Back escapes
+        description: Getting out before the choke.
+        children:
+          - name: Hand fighting
+            description: Two hands on their choking arm, protect your neck first.
+          - name: Shoulder walk to the mat side
+            description: Slide your shoulders to the side where their arm is under, then turn in.
+          - name: Remove a hook
+            description: Push one hook off with your hand or foot and slide to that side.
+
+  - name: Turtle
+    description: One person on hands and knees, curled up.
+    children:
+      - name: Turtle (bottom)
+        description: You're turtled.
+        children:
+          - name: Sit out
+            description: Post on one arm and kick your leg through to turn in.
+          - name: Granby roll
+            description: Roll over your shoulder to bring your legs back in front of them.
+          - name: Recover guard from turtle
+            description: Roll or sit through to get your legs back in front.
+          - name: Wrestle up / single leg from turtle
+            description: Grab a leg and come up into a takedown.
+      - name: Turtle (top)
+        description: They're turtled.
+        children:
+          - name: Seatbelt back take
+            description: Get the seatbelt, then put in a hook as you roll or as they sit.
+          - name: Clock choke
+            description: Collar grip from the side, then walk around their head.
+            gi: gi
+          - name: Crucifix
+            description: Trap their arm with your legs and the other with your arms.
+
+  - name: Knee on belly
+    description: One knee on their stomach, the other leg posted.
+    children:
+      - name: Knee on belly (top)
+        description: You're on top.
+        children:
+          - name: Far side armbar
+            description: As they push your knee, step around their head and armbar the far arm.
+          - name: Baseball bat choke
+            description: Collar grips like you're holding a bat, then turn.
+            gi: gi
+      - name: Knee on belly (bottom)
+        description: You're underneath.
+        children:
+          - name: Push the knee and shrimp
+            description: Push their knee off your belly and shrimp to bring your guard back.
+
+  - name: North-south
+    description: You're lying head to head, chest to chest.
+    children:
+      - name: North-south (top)
+        description: You're on top.
+        children:
+          - name: North-south choke
+            description: Your arm around their neck and your lat across their throat, then sprawl.
+          - name: North-south kimura
+            description: Figure-four their arm from north-south.
+
+  - name: Front headlock
+    description: Their head is under your chest, usually after a snap down or failed shot.
+    children:
+      - name: Front headlock attacks
+        description: Chokes and go-behinds.
+        children:
+          - name: Guillotine
+            description: Wrap the neck, chin strap and lift your elbow.
+          - name: D'Arce choke
+            description: Thread your arm under their neck and through the armpit, then lock up.
+          - name: Anaconda choke
+            description: Thread the arm and roll through to finish.
+          - name: Go-behind
+            description: Spin behind them while they are down.
+      - name: Front headlock defence
+        description: When they have your head.
+        children:
+          - name: Clear the head and posture
+            description: Clear their elbow and lift your head to posture back up.
+
+  - name: Leg entanglements
+    description: Both people tangled in the legs, attacking feet and knees.
+    children:
+      - name: Ashi garami / single leg X
+        description: Your legs around one of theirs, outside foot on the hip.
+        children:
+          - name: Straight ankle lock
+            description: Wrap the ankle in your armpit and arch to finish.
+          - name: Ashi entry from SLX
+            description: Shift from single leg X to ashi garami.
+      - name: Inside sankaku / saddle
+        description: Both of your legs triangled around one of theirs.
+        gi: nogi
+        children:
+          - name: Inside heel hook
+            description: Trap the heel and rotate.
+            gi: nogi
+      - name: 50/50
+        description: Both people have a symmetrical leg entanglement.
+        children:
+          - name: Outside heel hook
+            description: Trap the heel from the outside and rotate.
+            gi: nogi
+      - name: Leg lock escapes
+        description: Getting your leg out.
+        children:
+          - name: Hide the heel and clear the knee
+            description: Turn your heel away from their grip and clear your knee line.
+
+# "leads to" links, as [from, to] paths using " > ".
+links:
+  - [Half guard (bottom) > Dog fight > Get the underhook, Half guard (bottom) > Dog fight > Come up to dog fight]
+  - [Half guard (bottom) > Dog fight > Come up to dog fight, Half guard (bottom) > Dog fight > Knee grab takedown]
+  - [Half guard (bottom) > Dog fight > Come up to dog fight, Half guard (bottom) > Dog fight > Shin grab roll]
+  - [Half guard (bottom) > Dog fight > Come up to dog fight, Half guard (bottom) > Dog fight > Dog fight back take]
+  - [Half guard (bottom) > Dog fight > Knee grab takedown, Half guard (top)]
+  - [Half guard (bottom) > Dog fight > Shin grab roll, Half guard (top)]
+  - [Half guard (bottom) > Dog fight > Dog fight back take, Back (top)]
+  - [Half guard (bottom) > Knee shield > Frame and recover guard, Open guard (bottom)]
+  - [Closed guard (bottom) > Closed guard sweeps > Scissor sweep, Mount (top)]
+  - [Closed guard (bottom) > Closed guard sweeps > Hip bump sweep, Mount (top)]
+  - [Closed guard (bottom) > Closed guard sweeps > Flower sweep, Mount (top)]
+  - [Open guard (bottom) > Butterfly guard > Butterfly sweep, Half guard (top)]
+  - [Open guard (bottom) > Butterfly guard > Arm drag to back, Back (top)]
+  - [Half guard (top) > Half guard passing > Knee slice from half, Side control (top)]
+  - [Guard passing (top) > Pressure passes > Knee slice, Side control (top)]
+  - [Side control (top) > Side control transitions > Mount transition, Mount (top)]
+  - [Side control (top) > Side control transitions > Knee on belly transition, Knee on belly]
+  - [Mount (top) > Mount attacks > Take the back from mount, Back (top)]
+  - [Mount (bottom) > Mount escapes > Elbow-knee escape, Half guard (bottom)]
+  - [Mount (bottom) > Mount escapes > Heel drag escape, Half guard (bottom)]
+  - [Side control (bottom) > Side control escapes > Frames and shrimp to guard, Open guard (bottom)]
+  - [Side control (bottom) > Side control escapes > Underhook to knees, Turtle]
+  - [Turtle > Turtle (top) > Seatbelt back take, Back (top)]
+  - [Standing > Clinch and collar tie > Snap down, Front headlock]
+  - [Standing > Leg attacks > Double leg, Guard passing (top)]
+  - [Standing > Leg attacks > Single leg, Guard passing (top)]

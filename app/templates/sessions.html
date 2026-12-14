@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sessions</h1>
+<section class="card">
+{% for s in sessions %}
+  <a class="row-link" href="/sessions/{{ s.id }}">
+    <strong>{{ s.date|nice_date }}</strong>
+    <span class="muted small">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %} · {{ s.n_drill }} drilled · {{ s.n_spar }} sparring{% if s.injury_note %} · 🩹{% endif %}</span>
+  </a>
+{% else %}
+  <p class="muted">Nothing logged yet. <a href="/log">Log your first session.</a></p>
+{% endfor %}
+</section>
+{% endblock %}

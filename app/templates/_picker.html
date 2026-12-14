@@ -1,0 +1,17 @@
+<dialog id="picker" class="sheet full" aria-label="Choose a move">
+  <div class="picker-head">
+    <input type="search" id="picker-q" placeholder="Search moves, positions, descriptions…" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="btn ghost" id="picker-close" aria-label="Close">✕</button>
+  </div>
+  <button type="button" class="btn block words" id="picker-words">✎ Describe it in my own words instead</button>
+  <div id="picker-recent" class="chips"></div>
+  <div id="picker-body"></div>
+  <details class="picker-add">
+    <summary>＋ Add a new move or position</summary>
+    <label>Name<input id="pa-name" placeholder="e.g. Knee grab takedown"></label>
+    <label>Goes under<select id="pa-parent"></select></label>
+    <label>Description (optional)<input id="pa-desc"></label>
+    <button type="button" class="btn" id="pa-save">Add and use it</button>
+    <span class="error" id="pa-error"></span>
+  </details>
+</dialog>

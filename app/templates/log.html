@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit session' if session.id else 'Log session' }}{% endblock %}
+{% block body_class %}has-savebar{% endblock %}
+{% block header %}<a class="brand" href="/">BJJ Tracker</a><span class="hdr-sub">{{ 'Edit session' if session.id else 'Log session' }}</span>{% endblock %}
+{% block content %}
+<div id="draft-banner" class="flash warn" hidden>
+  You have unsaved changes from <span id="draft-when"></span>.
+  <button type="button" class="btn small" id="draft-restore">Restore</button>
+  <button type="button" class="btn small ghost" id="draft-discard">Discard</button>
+</div>
+
+<form id="log-form" autocomplete="off" onsubmit="return false">
+<section class="card">
+  <div class="grid2">
+    <label>Date<input type="date" name="date" required></label>
+    <label>Length (min)<input type="number" name="duration_min" inputmode="numeric" min="0" max="1440" step="5"></label>
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Gi or no-gi">
+    <label><input type="radio" name="gi" value="gi"><span>Gi</span></label>
+    <label><input type="radio" name="gi" value="nogi"><span>No-gi</span></label>
+  </div>
+  <div class="chips" id="session-types" role="radiogroup" aria-label="Session type">
+    {% for t in session_types %}<label class="chip"><input type="radio" name="session_type" value="{{ t }}"><span>{{ t }}</span></label>{% endfor %}
+  </div>
+  <label>Notes<textarea name="notes" rows="3" placeholder="How did it go? Anything you want to remember…"></textarea></label>
+  <details class="injury" id="injury-box">
+    <summary>🩹 Injury / niggle note</summary>
+    <textarea name="injury_note" rows="2" placeholder="e.g. left knee a bit sore after the knee slice drill"></textarea>
+  </details>
+</section>
+
+<section class="card part" id="part-drill">
+  <h2>What we drilled</h2>
+  <div class="items" id="items-drill"></div>
+  <div class="add-row">
+    <button type="button" class="btn" data-add="drill">＋ Move</button>
+    <button type="button" class="btn ghost" data-add-words="drill">＋ My own words</button>
+  </div>
+  {% if last_session_id %}<button type="button" class="link-btn" data-copy-last="drill">⟲ Copy from last session</button>{% endif %}
+</section>
+
+<section class="card part" id="part-spar">
+  <h2>What happened in sparring</h2>
+  <div id="spar-groups"></div>
+  <div class="add-grid">
+    <button type="button" class="btn good" data-add="spar" data-outcome="good">＋ Went well</button>
+    <button type="button" class="btn bad" data-add="spar" data-outcome="bad">＋ Went poorly</button>
+    <button type="button" class="btn good ghost" data-add="spar" data-outcome="good" data-sub="1">＋ Sub landed</button>
+    <button type="button" class="btn bad ghost" data-add="spar" data-outcome="bad" data-sub="1">＋ Sub conceded</button>
+  </div>
+  <button type="button" class="link-btn" id="copy-drills">⇣ Copy today's drills here</button>
+  {% if last_session_id %}<button type="button" class="link-btn" data-copy-last="spar">⟲ Copy from last session</button>{% endif %}
+</section>
+</form>
+
+<div class="savebar">
+  {% if session.id %}<a class="btn ghost" href="/sessions/{{ session.id }}">Cancel</a>{% endif %}
+  <span id="save-error" class="error" role="alert"></span>
+  <button type="button" class="btn primary" id="save-btn">Save session</button>
+</div>
+
+{% include "_picker.html" %}
+
+<dialog id="copy-dialog" class="sheet">
+  <form method="dialog">
+    <h2>Copy from last session</h2>
+    <p class="muted small" id="copy-when"></p>
+    <div id="copy-list"></div>
+    <div class="dialog-actions">
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn primary" value="ok" id="copy-ok">Copy selected</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+window.BJJ = {
+  session: {{ session|tojson }},
+  items: {{ items|tojson }},
+  picker: {{ picker|tojson }},
+  lastSessionId: {{ last_session_id|tojson }},
+};
+</script>
+<script src="/static/picker.js?v=1"></script>
+<script src="/static/log.js?v=1"></script>
+{% endblock %}

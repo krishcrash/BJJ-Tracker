@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2733">
+<title>{% block title %}BJJ Tracker{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css?v=1">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<header class="top">
+  {% block header %}<a class="brand" href="/">BJJ Tracker</a>{% endblock %}
+</header>
+{% if msg %}<div class="flash" role="status">{{ msg }}</div>{% endif %}
+<main>
+{% block content %}{% endblock %}
+</main>
+{% set nav = request.url.path %}
+<nav class="bottom" aria-label="Main">
+  <a href="/" class="{{ 'on' if nav == '/' }}"><span class="ico">⌂</span>Home</a>
+  <a href="/log" class="{{ 'on' if nav.startswith('/log') }}"><span class="ico">＋</span>Log</a>
+  <a href="/tree" class="{{ 'on' if nav.startswith('/tree') or nav.startswith('/nodes') }}"><span class="ico">⑂</span>Moves</a>
+  <a href="/dashboard" class="{{ 'on' if nav.startswith('/dashboard') }}"><span class="ico">▤</span>Dash</a>
+  <a href="/more" class="{{ 'on' if nav.startswith('/more') or nav.startswith('/sessions') or nav.startswith('/sticking') or nav.startswith('/coach') or nav.startswith('/focus') }}"><span class="ico">≡</span>More</a>
+</nav>
+{% block scripts %}{% endblock %}
+</body>
+</html>
