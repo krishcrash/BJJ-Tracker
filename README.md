@@ -16,7 +16,7 @@ Nothing here is live. Pick whichever is easiest.
 
 ```bash
 docker compose up -d --build
-open http://localhost:8080        # or just visit it in your browser
+open http://localhost:8090        # or just visit it in your browser
 docker compose logs -f            # watch the logs (Ctrl-C to stop watching)
 docker compose down               # stop it (your data stays in ./data)
 ```
@@ -34,7 +34,7 @@ BJJ_DATA_DIR=./data-dev .venv/bin/uvicorn app.main:app --reload
 
 ```bash
 BJJ_BIND=0.0.0.0 docker compose up -d
-# then on the phone: http://<your-laptop-ip>:8080   (find the IP with:  ip -4 addr)
+# then on the phone: http://<your-laptop-ip>:8090   (find the IP with:  ip -4 addr)
 ```
 
 Go back to local-only with a plain `docker compose up -d`.
@@ -67,7 +67,7 @@ scripts/persistence_test.sh      # Docker: data survives restart/rebuild, backup
 git clone https://github.com/krishcrash/BJJ-Tracker.git
 cd BJJ-Tracker
 docker compose up -d --build
-curl -s http://127.0.0.1:8080/health      # -> {"ok":true}
+curl -s http://127.0.0.1:8090/health      # -> {"ok":true}
 ```
 
 The database is created in `./data/bjj.sqlite3` on first start, along with the starter move list.
@@ -76,7 +76,7 @@ The database is created in `./data/bjj.sqlite3` on first start, along with the s
 
 ```
 TZ=Europe/London
-# BJJ_PORT=8080      # host port if 8080 is taken
+# BJJ_PORT=8090      # host port if 8090 is taken
 ```
 
 ### Cloudflare tunnel and Access
@@ -84,7 +84,7 @@ TZ=Europe/London
 In Cloudflare Zero Trust → Networks → Tunnels → your tunnel → **Public hostname**:
 
 - **Subdomain/domain:** e.g. `bjj.yourdomain.com`
-- **Service:** `HTTP` → `localhost:8080` (use this if `cloudflared` is installed on the server itself)
+- **Service:** `HTTP` → `localhost:8090` (use this if `cloudflared` is installed on the server itself)
 
 If `cloudflared` runs in its **own Docker container**, it can't reach the host's `127.0.0.1`. Put both on one Docker network and use `http://bjj:8000` as the service:
 
