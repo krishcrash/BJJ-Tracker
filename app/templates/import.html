@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Import{% endblock %}
+{% block content %}
+<h1>Import</h1>
+<p class="muted">Bring in sessions from a spreadsheet. You'll match its columns to the app's fields and see a preview before anything is saved.</p>
+{% if error %}<div class="flash warn" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/import" enctype="multipart/form-data" class="card">
+  <label>CSV file<input type="file" name="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></label>
+  <details><summary class="disclose">Or paste it instead</summary>
+    <textarea name="pasted" rows="6" placeholder="Date,Drilled,Went well,Went poorly&#10;12/11/2026,Knee slice; Toreando,Guard retention,Got passed"></textarea>
+  </details>
+  <button class="btn primary block" style="margin-top:12px">Continue</button>
+</form>
+
+<div class="section-title"><h2>Getting a CSV</h2></div>
+<div class="card small">
+  <p><b>Google Sheets:</b> File › Download › Comma-separated values (.csv).</p>
+  <p><b>Excel:</b> File › Save As › CSV UTF-8.</p>
+  <p><b>Numbers:</b> File › Export To › CSV.</p>
+  <p class="muted" style="margin-bottom:0">Any layout works if each row has a date (or sits under a row that does). Cells that list several moves can be split on new lines, semicolons or commas.</p>
+</div>
+
+{% if last %}
+<div class="section-title"><h2>Last import</h2></div>
+<form method="post" action="/import/undo" class="card" onsubmit="return confirm('Delete the {{ last.sessions|length }} imported sessions? Sessions you logged yourself are not touched.')">
+  <p>{{ last.sessions|length }} sessions{% if last.first %}, {{ last.first|nice_date }} to {{ last.last|nice_date }}{% endif %}. Imported {{ last.at|nice_dt }}.</p>
+  <button class="btn small danger">Undo this import</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+<div class="card">
+  <label>Dates like 03/04/2026 mean
+    <select name="dayfirst"><option value="1" {{ 'selected' if opts.dayfirst }}>3 April (day first)</option><option value="0" {{ 'selected' if not opts.dayfirst }}>March 4 (month first)</option></select></label>
+  <div class="grid2">
+    <label>If gi / no-gi isn't given
+      <select name="default_gi"><option value="gi" {{ 'selected' if opts.default_gi == 'gi' }}>Gi</option><option value="nogi" {{ 'selected' if opts.default_gi == 'nogi' }}>No-gi</option></select></label>
+    <label>If the type isn't given
+      <select name="default_type">{% for t in types %}<option {{ 'selected' if opts.default_type == t }}>{{ t }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Technique rows that don't say drilled or sparred
+    <select name="default_part"><option value="drill" {{ 'selected' if opts.default_part == 'drill' }}>Drilled</option><option value="spar" {{ 'selected' if opts.default_part == 'spar' }}>Sparred</option></select></label>
+  <label>Split lists on commas too
+    <select name="commas"><option value="1" {{ 'selected' if opts.commas }}>Yes: "Armbar, Triangle" is two moves</option><option value="0" {{ 'selected' if not opts.commas }}>No: only new lines and semicolons</option></select></label>
+  <label>Dates you've already logged in the app
+    <select name="skip_existing"><option value="1" {{ 'selected' if opts.skip_existing }}>Skip them (safe to import twice)</option><option value="0" {{ 'selected' if not opts.skip_existing }}>Import them as extra sessions</option></select></label>
+  <label>Sticking points from things that went badly
+    <select name="sp_mode">{% for k, label in sp_modes.items() %}<option value="{{ k }}" {{ 'selected' if opts.sp_mode == k }}>{{ label }}</option>{% endfor %}</select></label>
+  <p class="tiny muted" style="margin:6px 0 0">Repeats of the same move or problem become one sticking point, and join a matching one you already have.</p>
+</div>

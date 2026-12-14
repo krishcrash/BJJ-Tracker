@@ -151,6 +151,14 @@ docker compose up -d
 
 ---
 
+### Import from a spreadsheet
+
+**More › Import** takes a CSV (Google Sheets: File › Download › CSV; Excel: Save As › CSV UTF-8).
+You match each column to a field, check a preview, link any move names the app doesn't know, then import.
+Rows with no date join the session above; rows on the same date become one session. Dates you've already
+logged are skipped, so importing the same file twice is safe, and **Undo this import** removes the last import.
+Take a backup first if you're importing a lot.
+
 ## How things work (short version)
 
 - **Logging:** both parts (drilled, sparring) are optional. A move name is never required: describe it in your own words and link it later from **More → Untagged items**. Drafts are kept on your phone until you save.

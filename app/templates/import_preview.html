@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Import: preview{% endblock %}
+{% block body_class %}has-savebar{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/import">Import</a> › <a href="/import/{{ token }}">Columns</a></nav>
+<h1>Preview</h1>
+{% set b = built %}
+<form method="post" action="/import/{{ token }}/preview" id="import-form">
+{% for k in mapping %}<input type="hidden" name="col_{{ loop.index0 }}" value="{{ k }}">{% endfor %}
+
+<div class="stats">
+  <div class="stat"><b>{{ b.sessions|length }}</b><span>sessions to import</span></div>
+  <div class="stat"><b>{{ b.n_items }}</b><span>moves and notes</span></div>
+  <div class="stat"><b>{% if b.n_items %}{{ (100 * b.n_matched / b.n_items)|round|int }}%{% else %}–{% endif %}</b><span>linked to a move</span></div>
+</div>
+<p class="small muted">From {{ b.n_rows }} rows{% if b.first_date %}, {{ b.first_date|nice_date }} to {{ b.last_date|nice_date }}{% endif %}.
+  {% if b.n_sps %}{{ b.n_sps }} went badly or were struggled with, and become sticking points ({{ sp_modes[opts.sp_mode]|lower }}).{% endif %}</p>
+
+{% if b.errors %}
+<div class="section-title"><h2>Rows that will be left out · {{ b.errors|length }}</h2></div>
+<div class="card small">
+  {% for rn, m in b.errors[:12] %}<div class="rank-row"><span>Row {{ rn }}</span><span class="muted">{{ m }}</span></div>{% endfor %}
+  {% if b.errors|length > 12 %}<p class="faint" style="margin:8px 0 0">…and {{ b.errors|length - 12 }} more.</p>{% endif %}
+  <p class="tiny muted" style="margin:8px 0 0">Fix them in the spreadsheet and upload again, or check the date setting under Options.</p>
+</div>
+{% endif %}
+
+{% if b.skipped %}
+<p class="small muted">Skipping {{ b.skipped|length }} date{{ 's' if b.skipped|length != 1 }} you've already logged: {% for s in b.skipped[:6] %}{{ s.date|short_date }}{{ ', ' if not loop.last }}{% endfor %}{% if b.skipped|length > 6 %}…{% endif %}</p>
+{% endif %}
+
+{% if b.unmatched or linked %}
+<div class="section-title"><h2>Moves to link</h2></div>
+<div class="card" style="padding-top:2px;padding-bottom:2px">
+  <p class="small muted" style="margin:10px 0 4px">These names aren't in your move list. Link one and every row with that name follows. Anything you leave is kept in your own words, and you can link it later from Untagged items.</p>
+  {% for text, nid in linked %}
+  <div class="link-pick" data-pick-scope>
+    <input type="hidden" name="ltext" value="{{ text }}"><input type="hidden" name="lid" value="{{ nid }}">
+    <div class="row-main"><div class="row-title">{{ text }}</div><div class="row-sub">→ <span class="pick-label">{{ names.get(nid, '?') }}</span></div></div>
+    <button type="button" class="link-btn" data-pick-into data-field="lid" data-autosubmit="1">Change</button>
+    <button type="button" class="link-btn faint" aria-label="Unlink" onclick="this.parentNode.querySelector('[name=lid]').value='';this.form.requestSubmit()">{{ icon('x', size=14) }}</button>
+  </div>
+  {% endfor %}
+  {% for text, n in b.unmatched %}
+  {% if loop.index == 31 %}<details><summary class="disclose">{{ b.unmatched|length - 30 }} more</summary>{% endif %}
+  <div class="link-pick" data-pick-scope>
+    <input type="hidden" name="ltext" value="{{ text }}"><input type="hidden" name="lid" value="">
+    <div class="row-main"><div class="row-title">{{ text }}</div><div class="row-sub">{{ n }}×</div></div>
+    <button type="button" class="link-btn" data-pick-into data-field="lid" data-autosubmit="1">Link to a move</button>
+  </div>
+  {% if loop.last and loop.length > 30 %}</details>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title"><h2>First sessions</h2></div>
+{% for s in b.sessions[:6] %}
+<div class="card">
+  <div class="row-title">{{ s.date|nice_date }}</div>
+  <div class="row-sub">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %} · rows {{ s.rows|join(', ') if s.rows|length < 6 else s.rows[0]|string + '–' + s.rows[-1]|string }}</div>
+  {% if s['items'] %}
+  <ul class="imp-items">
+    {% for it in s['items'] %}
+    <li><span class="kind-tag">{% if it.part == 'drill' %}drilled{% if it.outcome %} · {{ 'went well' if it.outcome == 'good' else 'struggled' }}{% endif %}{% elif it.sub %}sub {{ 'landed' if it.outcome == 'good' else 'conceded' }}{% else %}{{ 'went well' if it.outcome == 'good' else 'went poorly' if it.outcome == 'bad' else 'sparring' }}{% endif %}</span>
+      {% if it.node_id %}{{ names.get(it.node_id, '?').split(' > ')[-1] }}{% else %}<span class="muted">“{{ it.description }}”</span>{% endif %}
+      {% if it.struggle %}<span class="small" style="color:var(--warn)"> · struggled: {{ it.struggle }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if s.notes %}<p class="small muted" style="margin:8px 0 0">{{ s.notes|truncate(200) }}</p>{% endif %}
+  {% if s.injury_note %}<p class="small" style="margin:6px 0 0;color:var(--warn)">Injury: {{ s.injury_note|truncate(120) }}</p>{% endif %}
+</div>
+{% else %}
+<div class="card empty-state">Nothing to import with these settings.</div>
+{% endfor %}
+{% if b.sessions|length > 6 %}<p class="small muted">…and {{ b.sessions|length - 6 }} more sessions.</p>{% endif %}
+
+<details class="card"><summary class="disclose" style="padding:0">Options</summary>
+  {% include "_import_opts.html" %}
+  <button class="btn small">Update preview</button>
+</details>
+
+<div class="savebar">
+  <a class="btn ghost" href="/import/{{ token }}">Back</a>
+  {% if b.sessions %}<button class="btn primary" formaction="/import/{{ token }}/run" onclick="this.disabled=true;this.textContent='Importing…';this.form.action=this.formAction;this.form.submit()">Import {{ b.sessions|length }} session{{ 's' if b.sessions|length != 1 }}</button>{% endif %}
+</div>
+</form>
+{% include "_picker.html" %}
+{% endblock %}
+{% block scripts %}
+<script>window.BJJ = { picker: {{ picker|tojson }} };</script>
+<script src="/static/picker.js?v=2"></script>
+<script src="/static/pickform.js?v=3"></script>
+{% endblock %}

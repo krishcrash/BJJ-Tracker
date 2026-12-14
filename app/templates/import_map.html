@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Import: match columns{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="/import">Import</a></nav>
+<h1>Match columns</h1>
+<p class="small muted">{{ n_rows }} rows. For each column, choose what it holds. My guesses are filled in; anything set to Ignore is left out.</p>
+{% if error %}<div class="flash warn" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/import/{{ token }}/preview">
+<div class="card" style="padding-top:4px;padding-bottom:4px">
+  {% for h in header %}{% set i = loop.index0 %}
+  <div class="map-row">
+    <div class="map-col"><div class="row-title">{{ h }}</div>
+      <div class="tiny faint map-sample">{% for v in samples[i] %}{{ v|truncate(60) }}{{ ' · ' if not loop.last }}{% else %}empty{% endfor %}</div></div>
+    <select name="col_{{ i }}" aria-label="What the column {{ h }} holds">
+      {% for k, label in fields %}<option value="{{ k }}" {{ 'selected' if mapping[i] == k }}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+</div>
+<details class="card small">
+  <summary class="disclose" style="padding:0">Which should I pick?</summary>
+  <ul class="how">
+    <li><b>One row per session</b> with columns like "Drilled" or "Went well": use <i>Drilled</i>, <i>Went well</i>, <i>Went poorly</i> and the subs options. Each cell is split into separate moves.</li>
+    <li><b>One row per technique</b>: use <i>Technique (1 per row)</i>, plus <i>Drilled or sparred</i> and <i>Result</i> if you have them. Rows on the same date become one session.</li>
+    <li>Move names that match the move list are linked automatically. In the next step you can link the others, or leave them in your own words.</li>
+  </ul>
+</details>
+
+<div class="section-title"><h2>Options</h2></div>
+{% include "_import_opts.html" %}
+<button class="btn primary block big">Preview</button>
+</form>
+{% endblock %}

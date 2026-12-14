@@ -16,6 +16,7 @@
   {% for href, title, sub in [
     ('/moves', 'Manage moves', 'Add, rename, merge, archive'),
     ('/settings', 'Settings', 'Session types'),
+    ('/import', 'Import', 'Sessions from a spreadsheet (CSV)'),
     ('/export', 'Export', 'All your data as CSV'),
   ] %}
   <a class="row" href="{{ href }}"><div class="row-main"><div class="row-title">{{ title }}</div><div class="row-sub">{{ sub }}</div></div>{{ icon('chevron', 'faint', 18) }}</a>

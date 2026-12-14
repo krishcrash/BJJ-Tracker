@@ -373,3 +373,16 @@ svg.chart .hit:hover { fill: var(--text); opacity: .05; }
 #copy-dialog .dialog-actions { flex-shrink: 0; }
 fieldset { min-width: 0; }
 .radio > span, .check > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* import */
+.map-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.map-row:last-child { border-bottom: 0; }
+.map-col { flex: 1; min-width: 0; }
+.map-sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-row select { width: 52%; font-size: .92rem; padding-right: 28px; flex-shrink: 0; margin: 0; }
+.link-pick { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.link-pick:last-child { border-bottom: 0; }
+.link-pick .row-main { flex: 1; min-width: 0; }
+ul.imp-items { list-style: none; padding: 0; margin: 8px 0 0; }
+ul.imp-items li { padding: 4px 0; font-size: .92rem; }
+ul.imp-items .kind-tag { display: inline-block; min-width: 0; margin-right: 6px; }
