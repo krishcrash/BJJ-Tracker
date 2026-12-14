@@ -1,13 +1,13 @@
 <dialog id="picker" class="sheet full" aria-label="Choose a move">
   <div class="picker-head">
-    <input type="search" id="picker-q" placeholder="Search moves, positions, descriptions…" autocomplete="off" enterkeyhint="search">
-    <button type="button" class="btn ghost" id="picker-close" aria-label="Close">✕</button>
+    <input type="search" id="picker-q" placeholder="Search moves and positions" autocomplete="off" enterkeyhint="search">
+    <button type="button" class="icon-btn" id="picker-close" aria-label="Close">{{ icon('x', size=18) }}</button>
   </div>
-  <button type="button" class="btn block words" id="picker-words">✎ Describe it in my own words instead</button>
+  <button type="button" class="btn block words" id="picker-words">{{ icon('edit', size=18) }} Describe it in my own words</button>
   <div id="picker-recent" class="chips"></div>
   <div id="picker-body"></div>
   <details class="picker-add">
-    <summary>＋ Add a new move or position</summary>
+    <summary>Add a new move or position</summary>
     <label>Name<input id="pa-name" placeholder="e.g. Knee grab takedown"></label>
     <label>Goes under<select id="pa-parent"></select></label>
     <label>Description (optional)<input id="pa-desc"></label>

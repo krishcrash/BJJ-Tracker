@@ -2,37 +2,37 @@
 {% block content %}
 <h1>Quick check</h1>
 <form method="post" action="/sessions/{{ s.id }}/review">
-{% if new_sps %}
-<section class="card">
-  <h2>New sticking points</h2>
-  <p class="muted small">Is any of these the same as one you already have? If so, it's added to that one's history.</p>
-  {% for sp in new_sps %}
-    <div class="review-sp">
-      <b>⚠ {{ sp.title }}</b>{% if sp.node_id and nodes.get(sp.node_id) %} <span class="muted small">{{ nodes[sp.node_id].path }}</span>{% endif %}
-      {% if sp.candidates %}
-      <select name="same_{{ sp.id }}">
-        <option value="new">New sticking point</option>
-        {% for c in sp.candidates %}<option value="{{ c.id }}">Same as: {{ c.title }}{% if c.node_id and nodes.get(c.node_id) %} ({{ nodes[c.node_id].name }}){% endif %}</option>{% endfor %}
-      </select>
-      {% else %}<p class="muted small">Saved as new.</p>{% endif %}
-    </div>
-  {% endfor %}
-</section>
-{% endif %}
 {% if focuses %}
-<section class="card">
-  <h2>🎯 Did you try your focus?</h2>
+<div class="section-title"><h2>Did you try your focus?</h2></div>
+<div class="card">
   {% for f in focuses %}
   <fieldset class="focus-q">
     <legend>{{ f.title }}</legend>
-    <div class="seg three">
+    <div class="seg">
       {% for v, l in [('not_tried','Not tried'),('tried','Tried'),('worked','Worked')] %}
       <label><input type="radio" name="focus_{{ f.id }}" value="{{ v }}" {{ 'checked' if existing.get(f.id) == v }}><span>{{ l }}</span></label>
       {% endfor %}
     </div>
   </fieldset>
   {% endfor %}
-</section>
+</div>
+{% endif %}
+{% if new_sps %}
+<div class="section-title"><h2>New sticking points</h2></div>
+<div class="card">
+  <p class="small muted">If one of these is the same as one you already have, pick it and it's added to that one's history.</p>
+  {% for sp in new_sps %}
+    <div class="review-sp">
+      <div>{{ sp.title }}</div>{% if sp.node_id and nodes.get(sp.node_id) %}<div class="tiny faint">{{ nodes[sp.node_id].path }}</div>{% endif %}
+      {% if sp.candidates %}
+      <select name="same_{{ sp.id }}">
+        <option value="new">Keep as a new sticking point</option>
+        {% for c in sp.candidates %}<option value="{{ c.id }}">Same as: {{ c.title }}{% if c.node_id and nodes.get(c.node_id) %} ({{ nodes[c.node_id].name }}){% endif %}</option>{% endfor %}
+      </select>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
 {% endif %}
 <button class="btn primary big block">Done</button>
 </form>

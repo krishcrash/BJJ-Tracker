@@ -1,14 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>More</h1>
-<section class="card menu">
-  <a class="row-link" href="/sessions"><strong>Sessions</strong><span class="muted small">History, edit and delete</span></a>
-  <a class="row-link" href="/sticking"><strong>Sticking points</strong><span class="muted small">Status, history and focus</span></a>
-  <a class="row-link" href="/focus"><strong>Focus history</strong><span class="muted small">What you've focused on and how often you tried it</span></a>
-  <a class="row-link" href="/coach"><strong>Questions for coach</strong><span class="muted small">Ask and record answers</span></a>
-  <a class="row-link" href="/untagged"><strong>Untagged items</strong><span class="muted small">Link things you described in your own words to moves</span></a>
-  <a class="row-link" href="/moves"><strong>Manage moves</strong><span class="muted small">Add, edit, rename, merge and archive</span></a>
-  <a class="row-link" href="/settings"><strong>Settings</strong><span class="muted small">Session types</span></a>
-  <a class="row-link" href="/export"><strong>Export CSV</strong><span class="muted small">All your data as a ZIP of CSV files</span></a>
-</section>
+<div class="list">
+  {% for href, title, sub in [
+    ('/sessions', 'Sessions', 'History, edit and delete'),
+    ('/sticking', 'Sticking points', 'Status and history'),
+    ('/focus', 'Focus', 'Current focus and history'),
+    ('/coach', 'Questions for coach', 'Ask and record answers'),
+    ('/untagged', 'Untagged items', 'Link your own-words notes to moves'),
+  ] %}
+  <a class="row" href="{{ href }}"><div class="row-main"><div class="row-title">{{ title }}</div><div class="row-sub">{{ sub }}</div></div>{{ icon('chevron', 'faint', 18) }}</a>
+  {% endfor %}
+</div>
+<div class="list">
+  {% for href, title, sub in [
+    ('/moves', 'Manage moves', 'Add, rename, merge, archive'),
+    ('/settings', 'Settings', 'Session types'),
+    ('/export', 'Export', 'All your data as CSV'),
+  ] %}
+  <a class="row" href="{{ href }}"><div class="row-main"><div class="row-title">{{ title }}</div><div class="row-sub">{{ sub }}</div></div>{{ icon('chevron', 'faint', 18) }}</a>
+  {% endfor %}
+</div>
 {% endblock %}

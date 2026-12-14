@@ -1,147 +1,153 @@
 {% extends "base.html" %}
 {% block title %}{{ node.name }}{% endblock %}
 {% block content %}
-<nav class="crumbs small">{% for a in ancestors %}<a href="/nodes/{{ a }}">{{ nodes[a].name }}</a> › {% endfor %}</nav>
-<section class="card">
-  <div class="node-head">
-    <h1>{{ node.name }}</h1>
-    {% if node.active %}
-    <form method="post" action="/nodes/{{ node.id }}/star">
-      <button class="btn small {{ 'starred' if node.starred }}" aria-pressed="{{ 'true' if node.starred else 'false' }}">{{ '★ In my game' if node.starred else '☆ Part of my game' }}</button>
-    </form>
-    {% endif %}
+<nav class="crumbs">{% for a in ancestors %}<a href="/nodes/{{ a }}">{{ nodes[a].name }}</a> › {% endfor %}</nav>
+<div class="node-head">
+  <h1>{{ node.name }}</h1>
+  {% if node.active %}
+  <form method="post" action="/nodes/{{ node.id }}/star" style="margin-top:8px">
+    <button class="btn small {{ 'starred' if node.starred }}" aria-pressed="{{ 'true' if node.starred else 'false' }}" title="Part of my game">
+      <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="{{ 'currentColor' if node.starred else 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+      {{ 'My game' if node.starred else 'Add to my game' }}</button>
+  </form>
+  {% endif %}
+</div>
+{% if node.description %}<p class="muted">{{ node.description }}</p>{% endif %}
+{% if node.archived %}<form method="post" action="/nodes/{{ node.id }}/unarchive"><p class="small">This is archived. <button class="btn small">Restore</button></p></form>{% endif %}
+
+{% if stats %}{% set s = stats.all %}
+<div class="card">
+  {% if s.n_items == 0 %}<p class="muted" style="margin:0">Nothing logged here yet.</p>{% else %}
+  <div class="kv">
+    <div><b>{{ s.drill_n }}</b><span>drilled</span></div>
+    <div><b>{{ s.spar_n }}</b><span>sparring</span></div>
+    <div><b class="txt-{{ s.cls }}">{% if s.rated >= min_n %}{{ s.rate|pct }}{% else %}{{ s.good }}/{{ s.rated }}{% endif %}</b><span>{% if s.rated >= min_n %}went well{% else %}not enough data{% endif %}</span></div>
+    <div><b style="font-size:1rem;line-height:1.9">{{ s.last_drilled|short_date if s.last_drilled else '–' }}</b><span>last drilled</span></div>
   </div>
-  <p class="muted small">{{ node.kind|replace('subposition','sub-position')|capitalize }}{% if node.gi_mode != 'both' %} · {{ 'gi only' if node.gi_mode == 'gi' else 'no-gi only' }}{% endif %}{% if node.archived %} · <b>archived</b>{% endif %}</p>
-  {% if node.description %}<p>{{ node.description }}</p>{% endif %}
-  {% if node.archived %}<form method="post" action="/nodes/{{ node.id }}/unarchive"><button class="btn">Restore</button></form>{% endif %}
-</section>
+  <details><summary class="disclose">Breakdown</summary>
+    <table>
+      <tr><th></th><th class="num">Drilling</th><th class="num">Sparring</th></tr>
+      <tr><td>Went well</td><td class="num">{{ s.drill_good }}</td><td class="num">{{ s.spar_good }}</td></tr>
+      <tr><td>Struggled / went poorly</td><td class="num">{{ s.drill_bad }}</td><td class="num">{{ s.spar_bad }}</td></tr>
+      <tr><td>Not marked</td><td class="num">{{ s.drill_n - s.drill_rated }}</td><td class="num">{{ s.spar_n - s.spar_rated }}</td></tr>
+      <tr><td>Last</td><td class="num">{{ s.last_drilled|short_date if s.last_drilled else '–' }}</td><td class="num">{{ s.last_sparred|short_date if s.last_sparred else '–' }}</td></tr>
+    </table>
+    {% if children %}<p class="tiny muted" style="margin-top:8px">Includes everything under {{ node.name }}.</p>{% endif %}
+  </details>
+  {% endif %}
+</div>
+{% endif %}
 
 {% if anc_sps or anc_qs %}
-<section class="card">
-  {% for sp in anc_sps %}<p class="small">⚠ Open in {{ nodes[sp.node_id].name }}: <a href="/sticking/{{ sp.id }}">{{ sp.title }}</a> ({{ sp.status }})</p>{% endfor %}
-  {% for q in anc_qs %}<p class="small">❓ {{ nodes[q.node_id].name }}: {{ q.question }}{% if q.answer %}<br><b>Coach:</b> {{ q.answer }}{% endif %}</p>{% endfor %}
-</section>
+<div class="card small">
+  {% for sp in anc_sps %}<p>Open in {{ nodes[sp.node_id].name }}: <a href="/sticking/{{ sp.id }}">{{ sp.title }}</a> <span class="faint">· {{ sp.status }}</span></p>{% endfor %}
+  {% for q in anc_qs %}<p>Coach, on {{ nodes[q.node_id].name }}: {{ q.question }}{% if q.answer %}<br><span class="muted">{{ q.answer }}</span>{% endif %}</p>{% endfor %}
+</div>
 {% endif %}
 
-{% if stats %}
-{% set s = stats.all %}{% set o = stats.own %}
-<section class="card">
-  <h2>How it's going</h2>
-  {% if s.n_items == 0 %}<p class="muted">Nothing logged here yet.</p>{% else %}
-  <div class="stats-row">
-    <div><b>{{ s.drill_n }}</b><span>times drilled</span></div>
-    <div><b>{{ s.spar_n }}</b><span>in sparring</span></div>
-    <div><b>{{ s.good }}/{{ s.rated }}</b><span>went well</span></div>
-    <div><b class="txt-{{ s.cls }}">{% if s.rated >= min_n %}{{ s.rate|pct }}{% else %}–{% endif %}</b><span>{{ {'none':'not enough data','early':'early signal','solid':'solid'}[s.conf] }}</span></div>
-  </div>
-  <table class="mt">
-    <tr><th></th><th class="num">Drilling</th><th class="num">Sparring</th></tr>
-    <tr><td>Went well</td><td class="num">{{ s.drill_good }}</td><td class="num">{{ s.spar_good }}</td></tr>
-    <tr><td>Struggled / poorly</td><td class="num">{{ s.drill_bad }}</td><td class="num">{{ s.spar_bad }}</td></tr>
-    <tr><td>Not rated</td><td class="num">{{ s.drill_n - s.drill_rated }}</td><td class="num">{{ s.spar_n - s.spar_rated }}</td></tr>
-    <tr><td>Last</td><td class="num">{{ s.last_drilled|nice_date or '–' }}</td><td class="num">{{ s.last_sparred|nice_date or '–' }}</td></tr>
-  </table>
-  {% if children %}<p class="muted small">Includes everything under {{ node.name }}. Tagged directly here: {{ o.n_items }}.</p>{% endif %}
-  {% endif %}
-</section>
-{% endif %}
-
-<section class="card">
-  <h2>Sticking points</h2>
+{% if sps %}
+<div class="section-title"><h2>Sticking points</h2></div>
+<div class="card" style="padding-top:4px;padding-bottom:4px">
   {% for sp in sps %}
     <div class="sp-row status-{{ sp.status }}">
-      <a href="/sticking/{{ sp.id }}">{{ sp.title }}</a>{% if sp.node_id != node.id %} <span class="muted small">({{ nodes[sp.node_id].name }})</span>{% endif %}
+      <a href="/sticking/{{ sp.id }}" style="color:var(--text)">{{ sp.title }}</a>{% if sp.node_id != node.id %} <span class="faint small">· {{ nodes[sp.node_id].name }}</span>{% endif %}
       <form method="post" action="/sticking/{{ sp.id }}/status" class="status-btns">
         <input type="hidden" name="back" value="/nodes/{{ node.id }}">
-        {% for st in ['struggling','improving','solved'] %}<button name="status" value="{{ st }}" class="chip {{ 'on' if sp.status == st }}">{{ st }}</button>{% endfor %}
+        {% for st in ['struggling','improving','solved'] %}<button name="status" value="{{ st }}" class="chip {{ 'on' if sp.status == st }}">{{ st|capitalize }}</button>{% endfor %}
       </form>
     </div>
-  {% else %}<p class="muted">None.</p>{% endfor %}
-</section>
+  {% endfor %}
+</div>
+{% endif %}
 
-<section class="card" id="coach">
-  <h2>Questions for coach</h2>
+<div class="section-title" id="coach"><h2>Coach</h2></div>
+<div class="card">
   {% for q in questions %}
     <div class="cq">
-      <p><b>Q:</b> {{ q.question }}{% if q.node_id != node.id %} <span class="muted small">({{ nodes[q.node_id].name }})</span>{% endif %} <span class="muted small">{{ q.asked_at|nice_dt }}</span></p>
-      {% if q.answer %}<p class="answer"><b>Coach:</b> {{ q.answer|nl2br }}</p>{% else %}
-      <form method="post" action="/coach/{{ q.id }}/answer"><input type="hidden" name="back" value="/nodes/{{ node.id }}#coach">
-        <textarea name="answer" rows="2" placeholder="Record the answer…"></textarea><button class="btn small">Save answer</button></form>{% endif %}
+      <p>{{ q.question }}{% if q.node_id != node.id %} <span class="faint small">· {{ nodes[q.node_id].name }}</span>{% endif %}</p>
+      {% if q.answer %}<p class="answer small">{{ q.answer|nl2br }}</p>{% else %}
+      <details><summary class="disclose">Record the answer</summary>
+        <form method="post" action="/coach/{{ q.id }}/answer"><input type="hidden" name="back" value="/nodes/{{ node.id }}#coach">
+          <textarea name="answer" rows="2"></textarea><button class="btn small" style="margin-top:8px">Save answer</button></form></details>{% endif %}
     </div>
   {% endfor %}
-  <form method="post" action="/coach"><input type="hidden" name="node_id" value="{{ node.id }}"><input type="hidden" name="back" value="/nodes/{{ node.id }}#coach">
-    <label>New question<textarea name="question" rows="2" placeholder="e.g. How do I stop them taking my back when I post?" required></textarea></label>
-    <button class="btn">Add question</button>
-  </form>
-</section>
+  <details {{ 'open' if not questions }}><summary class="disclose">Ask a question</summary>
+    <form method="post" action="/coach"><input type="hidden" name="node_id" value="{{ node.id }}"><input type="hidden" name="back" value="/nodes/{{ node.id }}#coach">
+      <textarea name="question" rows="2" placeholder="e.g. How do I stop them taking my back when I post?" required></textarea>
+      <button class="btn small" style="margin-top:8px">Save question</button>
+    </form></details>
+</div>
 
-<section class="card">
-  <h2>Leads to</h2>
+<div class="section-title"><h2>Connections</h2></div>
+<div class="card">
   {% for l in links_out %}{% set o = nodes[l.to_node] %}
-    <div class="link-row"><a href="/nodes/{{ o.id }}">→ {{ o.name }}</a> <span class="muted small">{{ o.path|parent_path }}</span>{% if l.note %} <span class="small">{{ l.note }}</span>{% endif %}
-      <form method="post" action="/links/{{ l.id }}/star" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn" title="Part of my game">{{ '★' if l.starred else '☆' }}</button></form>
-      <form method="post" action="/links/{{ l.id }}/delete" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn danger">remove</button></form></div>
-  {% else %}<p class="muted small">No links yet.</p>{% endfor %}
-  {% if links_in %}<h3>Comes from</h3>{% for l in links_in %}{% set o = nodes[l.from_node] %}
-    <div class="link-row"><a href="/nodes/{{ o.id }}">← {{ o.name }}</a> <span class="muted small">{{ o.path|parent_path }}</span>
-      <form method="post" action="/links/{{ l.id }}/star" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn">{{ '★' if l.starred else '☆' }}</button></form>
-      <form method="post" action="/links/{{ l.id }}/delete" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn danger">remove</button></form></div>
-  {% endfor %}{% endif %}
+    <div class="link-row"><span class="faint">leads to</span> <a href="/nodes/{{ o.id }}">{{ o.name }}</a>
+      <form method="post" action="/links/{{ l.id }}/star" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn {{ 'star' if l.starred }}" title="Part of my game">{{ '★' if l.starred else '☆' }}</button></form>
+      <form method="post" action="/links/{{ l.id }}/delete" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn faint" title="Remove link" aria-label="Remove link">{{ icon('x', size=14) }}</button></form></div>
+  {% endfor %}
+  {% for l in links_in %}{% set o = nodes[l.from_node] %}
+    <div class="link-row"><span class="faint">comes from</span> <a href="/nodes/{{ o.id }}">{{ o.name }}</a>
+      <form method="post" action="/links/{{ l.id }}/star" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn {{ 'star' if l.starred }}" title="Part of my game">{{ '★' if l.starred else '☆' }}</button></form>
+      <form method="post" action="/links/{{ l.id }}/delete" class="inline"><input type="hidden" name="back" value="/nodes/{{ node.id }}"><button class="link-btn faint" title="Remove link" aria-label="Remove link">{{ icon('x', size=14) }}</button></form></div>
+  {% endfor %}
+  {% if not links_out and not links_in %}<p class="muted small">No connections yet.</p>{% endif %}
   {% if node.active %}
+  <details><summary class="disclose">Add a connection</summary>
   <form method="post" action="/nodes/{{ node.id }}/links" class="pick-form">
     <input type="hidden" name="other_id" required>
     <select name="direction"><option value="out">{{ node.name }} leads to…</option><option value="in">…leads to {{ node.name }}</option></select>
-    <button type="button" class="btn" data-pick-into>Choose move…</button>
-    <span class="pick-label muted small"></span>
-    <button class="btn primary" hidden data-pick-submit>Add link</button>
-  </form>
+    <p><button type="button" class="btn small" data-pick-into>Choose move</button> <span class="pick-label muted small"></span></p>
+    <button class="btn primary small" hidden data-pick-submit>Add</button>
+  </form></details>
   {% endif %}
-</section>
+  <p class="small" style="margin:8px 0 0"><a href="/tree?mode=diagram&pos={{ ancestors[0] if ancestors else node.id }}">See it in the diagram</a></p>
+</div>
 
 {% if children %}
-<section class="card">
-  <h2>Under {{ node.name }}</h2>
-  {% for c in children %}<a class="row-link" href="/nodes/{{ c.id }}"><strong>{{ c.name }}{% if c.starred %} ★{% endif %}</strong>{% if c.description %}<span class="muted small">{{ c.description }}</span>{% endif %}</a>{% endfor %}
-</section>
-{% endif %}
-{% if node.active and node.kind != 'move' %}
-<a class="btn block" href="/moves?parent={{ node.id }}#add">＋ Add under {{ node.name }}</a>
+<div class="section-title"><h2>In {{ node.name }}</h2>{% if node.active and node.kind != 'move' %}<a href="/moves?parent={{ node.id }}#add">Add</a>{% endif %}</div>
+<div class="list">
+  {% for c in children %}<a class="row" href="/nodes/{{ c.id }}"><div class="row-main"><div class="row-title">{{ c.name }}{% if c.starred %} <span class="star">★</span>{% endif %}</div>{% if c.description %}<div class="row-sub">{{ c.description }}</div>{% endif %}</div>{{ icon('chevron', 'faint', 18) }}</a>{% endfor %}
+</div>
+{% elif node.active and node.kind != 'move' %}
+<p><a class="btn small" href="/moves?parent={{ node.id }}#add">Add a move here</a></p>
 {% endif %}
 
-<section class="card">
-  <h2>Recent log entries</h2>
-  {% if items %}<ul class="ro-list">{% for it in items %}<li class="small muted">{{ it.date|nice_date }}</li>{% include "_item_line.html" %}{% endfor %}</ul>
-  {% else %}<p class="muted">None yet.</p>{% endif %}
-</section>
+{% if items %}
+<div class="section-title"><h2>Recent entries</h2></div>
+<div class="card" style="padding-top:2px;padding-bottom:2px">
+  <ul class="ro-list">{% for it in items[:6] %}<li class="ro-date">{{ it.date|nice_date }}</li>{% include "_item_line.html" %}{% endfor %}</ul>
+  {% if items|length > 6 %}<details><summary class="disclose">Show more</summary><ul class="ro-list">{% for it in items[6:] %}<li class="ro-date">{{ it.date|nice_date }}</li>{% include "_item_line.html" %}{% endfor %}</ul></details>{% endif %}
+</div>
+{% endif %}
 
 {% if node.active %}
 <details class="card">
-  <summary><b>Edit, rename, merge or archive</b></summary>
+  <summary class="disclose" style="padding:0">Edit, rename, merge or archive</summary>
   <form method="post" action="/nodes/{{ node.id }}/edit" class="pick-form">
     <label>Name<input name="name" value="{{ node.name }}" required></label>
-    <label>Plain-English description<textarea name="description" rows="3">{{ node.description }}</textarea></label>
+    <label>Description<textarea name="description" rows="3">{{ node.description }}</textarea></label>
     <div class="grid2">
       <label>Type<select name="kind">{% for k, l in [('position','Position'),('subposition','Sub-position'),('move','Move')] %}<option value="{{ k }}" {{ 'selected' if node.kind == k }}>{{ l }}</option>{% endfor %}</select></label>
       <label>Gi / no-gi<select name="gi_mode">{% for k, l in [('both','Both'),('gi','Gi only'),('nogi','No-gi only')] %}<option value="{{ k }}" {{ 'selected' if node.gi_mode == k }}>{{ l }}</option>{% endfor %}</select></label>
     </div>
     <input type="hidden" name="parent_id" value="{{ node.parent_id or '' }}">
-    <p class="small">Under: <span class="pick-label">{{ nodes[node.parent_id].path if node.parent_id else '(top level)' }}</span>
+    <p class="small muted">Under: <span class="pick-label">{{ nodes[node.parent_id].path if node.parent_id else 'top level' }}</span>
       <button type="button" class="link-btn" data-pick-into data-field="parent_id">change</button></p>
-    <button class="btn primary">Save</button>
+    <button class="btn primary small">Save</button>
   </form>
   <hr>
   <form method="post" action="/nodes/{{ node.id }}/merge" class="pick-form" onsubmit="return confirm('Merge {{ node.name|e }} into the chosen move? All history, sticking points and coach questions move across. This cannot be undone.')">
-    <h3>Merge into another move</h3>
-    <p class="small muted">Use this for duplicates. Everything logged against "{{ node.name }}" is moved to the other one.</p>
+    <h3 style="margin-top:0">Merge into another move</h3>
+    <p class="small muted">For duplicates. Everything logged here moves to the other one.</p>
     <input type="hidden" name="target_id" required>
-    <button type="button" class="btn" data-pick-into data-field="target_id">Choose move…</button> <span class="pick-label muted small"></span>
-    <button class="btn danger" hidden data-pick-submit>Merge</button>
+    <button type="button" class="btn small" data-pick-into data-field="target_id">Choose move</button> <span class="pick-label muted small"></span>
+    <button class="btn small danger" hidden data-pick-submit>Merge</button>
   </form>
   <hr>
   <form method="post" action="/nodes/{{ node.id }}/archive" onsubmit="return confirm('Archive {{ node.name|e }}? It is hidden from the picker; history is kept.')">
-    <h3>Archive</h3>
-    <p class="small muted">Hides it from the list. History is kept, and you can restore it later.</p>
-    <button class="btn danger ghost">Archive</button>
+    <h3 style="margin-top:0">Archive</h3>
+    <p class="small muted">Hides it from lists. History is kept, and you can restore it.</p>
+    <button class="btn small danger">Archive</button>
   </form>
 </details>
 {% endif %}
@@ -149,6 +155,6 @@
 {% endblock %}
 {% block scripts %}
 <script>window.BJJ = { picker: {{ picker|tojson }} };</script>
-<script src="/static/picker.js?v=1"></script>
-<script src="/static/pickform.js?v=1"></script>
+<script src="/static/picker.js?v=2"></script>
+<script src="/static/pickform.js?v=2"></script>
 {% endblock %}

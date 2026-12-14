@@ -11,8 +11,13 @@ KNEE = "Half guard (bottom) > Dog fight > Knee grab takedown"
 
 def test_tree_and_node_pages(client, conn):
     client.post("/api/sessions", json=example_session(conn))
-    r = client.get("/tree?view=all")
+    r = client.get("/tree?view=all&mode=table")
     assert r.status_code == 200 and "Knee grab takedown" in r.text
+    r = client.get("/tree?view=all&mode=diagram")
+    assert r.status_code == 200 and "Half guard (bottom)" in r.text and "<svg" in r.text
+    pos = node_id(conn, "Half guard (bottom)")
+    r = client.get(f"/tree?mode=diagram&pos={pos}")
+    assert "Knee grab takedown" in r.text and "Half guard (top)" in r.text  # external target of a link
     nid = node_id(conn, KNEE)
     r = client.get(f"/nodes/{nid}")
     assert r.status_code == 200
@@ -81,7 +86,8 @@ def test_links(client, conn):
     b = node_id(conn, "Back (top)")
     client.post(f"/nodes/{a}/links", data={"other_id": b, "direction": "out"})
     lid = conn.execute("SELECT id FROM link WHERE from_node=? AND to_node=?", (a, b)).fetchone()[0]
-    assert "leads to Back (top)" in client.get("/tree?view=all").text
+    assert f"{a}" and "Armbar from mount leads to Back (top)" in client.get(
+        f"/tree?view=all&mode=diagram&pos={node_id(conn, 'Mount (top)')}").text
     client.post(f"/links/{lid}/delete", data={"back": f"/nodes/{a}"})
     assert not conn.execute("SELECT 1 FROM link WHERE id=?", (lid,)).fetchone()
 

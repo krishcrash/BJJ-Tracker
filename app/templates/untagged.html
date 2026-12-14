@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Untagged items</h1>
-<p class="small muted">Things you described in your own words. Link each one to a move when you know what it's called, or leave it. Untagged items are counted separately on the dashboard and never change any move's rating until they're linked.</p>
-<section class="card">
+<p class="small muted">Things you described in your own words. Link each one to a move when you know its name, or leave it. They don't count towards any move's numbers until linked.</p>
+<section class="card" style="padding-top:2px;padding-bottom:2px">
 {% for it in items %}
   <div class="untagged-row" id="it-{{ it.id }}">
     <div>
       <span class="kind-tag">{{ it.date|nice_date }} · {{ KIND_LABELS[item_kind(it)] }}</span>
-      {% if it.description %}“{{ it.description }}”{% endif %}
-      {% if it.struggle %}<div class="small" style="color:var(--warn)">⚠ {{ it.struggle }}</div>{% endif %}
+      {% if it.description %}{{ it.description }}{% endif %}
+      {% if it.struggle %}<div class="small" style="color:var(--warn)">Struggled with: {{ it.struggle }}</div>{% endif %}
       {% if it.note %}<div class="small muted">{{ it.note }}</div>{% endif %}
     </div>
     <button type="button" class="btn small" data-link-item="{{ it.id }}">Link to move</button>
   </div>
 {% else %}
-  <p class="muted">Nothing untagged. 👍</p>
+  <p class="empty-state">Nothing untagged.</p>
 {% endfor %}
 </section>
 {% include "_picker.html" %}
 {% endblock %}
 {% block scripts %}
 <script>window.BJJ = { picker: {{ picker|tojson }} };</script>
-<script src="/static/picker.js?v=1"></script>
+<script src="/static/picker.js?v=2"></script>
 <script>
 Picker.setData(window.BJJ.picker);
 document.querySelectorAll("[data-link-item]").forEach((b) => b.addEventListener("click", () => {

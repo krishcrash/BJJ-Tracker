@@ -1,26 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Sticking points</h1>
-<p class="small muted">Anything you struggled with, in drilling or sparring. Tap a status to update it; every change is kept in the history.
-  Focus points: {{ n_focus }}/{{ max_focus }}.</p>
-{% set groups = [('struggling','Still struggling'),('improving','Improving'),('solved','Solved')] %}
-{% for key, label in groups %}
+<p class="small muted">Anything you struggled with, in drilling or sparring. Tap a status to update it; the history is kept.</p>
+{% for key, label in [('struggling','Still struggling'),('improving','Improving'),('solved','Solved')] %}
 {% set rows = sps|selectattr('status','equalto',key)|list %}
 {% if rows %}
-<section class="card">
-  <h2>{{ label }} <span class="muted small">({{ rows|length }})</span></h2>
+<div class="section-title"><h2>{{ label }} · {{ rows|length }}</h2></div>
+{% if key == 'solved' %}<details><summary class="disclose">Show solved</summary>{% endif %}
+<div class="card" style="padding-top:2px;padding-bottom:2px">
   {% for sp in rows %}
   <div class="sp-row status-{{ sp.status }}">
-    <a href="/sticking/{{ sp.id }}"><b>{{ sp.title }}</b></a>{% if sp.focus_id %} <span class="badge info">🎯 focus</span>{% endif %}
-    <div class="small muted">{% if sp.node_id and nodes.get(sp.node_id) %}{{ nodes[sp.node_id].path }} · {% else %}no move linked · {% endif %}came up {{ sp.n_occ }}×{% if sp.last_seen %}, last {{ sp.last_seen|nice_date }}{% endif %}</div>
+    <a href="/sticking/{{ sp.id }}" style="color:var(--text);font-weight:550">{{ sp.title }}</a>{% if sp.focus_id %} <span class="tag accent">focus</span>{% endif %}
+    <div class="row-sub">{% if sp.node_id and nodes.get(sp.node_id) and nodes[sp.node_id].name != sp.title %}{{ nodes[sp.node_id].name }} · {% endif %}came up {{ sp.n_occ }}×{% if sp.last_seen %} · last {{ sp.last_seen|short_date }}{% endif %}</div>
+    {% if key != 'solved' %}
     <form method="post" action="/sticking/{{ sp.id }}/status" class="status-btns">
       <input type="hidden" name="back" value="/sticking">
-      {% for st in ['struggling','improving','solved'] %}<button name="status" value="{{ st }}" class="chip {{ 'on' if sp.status == st }}">{{ st }}</button>{% endfor %}
+      {% for st in ['struggling','improving','solved'] %}<button name="status" value="{{ st }}" class="chip {{ 'on' if sp.status == st }}">{{ st|capitalize }}</button>{% endfor %}
     </form>
+    {% endif %}
   </div>
   {% endfor %}
-</section>
+</div>
+{% if key == 'solved' %}</details>{% endif %}
 {% endif %}
-{% else %}{% endfor %}
-{% if not sps %}<section class="card"><p class="muted">No sticking points yet. Anything you mark "struggled" or "went poorly", or note under "struggled with", ends up here.</p></section>{% endif %}
+{% endfor %}
+{% if not sps %}<div class="card empty-state">No sticking points yet. Anything you mark struggled or went poorly, or note under "struggled with", ends up here.</div>{% endif %}
 {% endblock %}

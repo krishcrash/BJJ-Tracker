@@ -47,9 +47,9 @@
     let b = "";
     if (n.starred) b += '<span class="badge star" title="Part of my game">★</span>';
     const sps = (data.openSps[n.id] || []).length;
-    if (sps) b += `<span class="badge warn" title="Open sticking points">⚠ ${sps}</span>`;
+    if (sps) b += `<span class="badge warn" title="Open sticking points">${sps} stuck</span>`;
     const qs = (data.coach[n.id] || []).length;
-    if (qs) b += `<span class="badge info" title="Coach questions">? ${qs}</span>`;
+    if (qs) b += `<span class="badge info" title="Coach questions">${qs} coach</span>`;
     if (n.gi_mode !== "both") b += `<span class="badge">${n.gi_mode === "gi" ? "gi" : "no-gi"}</span>`;
     return b;
   }

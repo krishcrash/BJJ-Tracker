@@ -4,9 +4,8 @@ from datetime import date
 from fastapi import APIRouter, Depends, Request
 
 from .. import analysis, charts, mygame, repo
-from ..db import get_db, get_setting
+from ..db import get_db
 from ..web import render
-from .tree import tree_context
 
 router = APIRouter()
 
@@ -24,8 +23,13 @@ def work_next(conn, limit=10):
     return analysis.work_on_next(conn, nodes, stats, game_for(conn, nodes, stats), limit=limit)
 
 
+TABS = [("overview", "Overview"), ("areas", "Moves"), ("progress", "Progress")]
+
+
 @router.get("/dashboard")
-def dashboard(request: Request, conn=Depends(get_db)):
+def dashboard(request: Request, tab: str = "overview", conn=Depends(get_db)):
+    if tab not in dict(TABS) and tab != "how":
+        tab = "overview"
     today = date.today()
     nodes = repo.load_nodes(conn)
     items = analysis.load_items(conn)
@@ -46,7 +50,6 @@ def dashboard(request: Request, conn=Depends(get_db)):
            FROM sticking_point sp WHERE status IN ('struggling','improving')
            ORDER BY status='improving', n_occ DESC, updated_at DESC""")]
     n_solved = conn.execute("SELECT COUNT(*) FROM sticking_point WHERE status='solved'").fetchone()[0]
-    view = get_setting(conn, "tree_view", "all")
     return render(
         request, "dashboard.html",
         work=analysis.work_on_next(conn, nodes, stats, game, today), weights=analysis.WEIGHTS,
@@ -54,5 +57,5 @@ def dashboard(request: Request, conn=Depends(get_db)):
         rank=analysis.rankings(nodes, stats), prog=prog, prog_chart=prog_chart, month_lbl=month_lbl,
         dvs=analysis.drill_vs_spar(nodes, stats), freq=freq, freq_chart=freq_chart,
         untagged=analysis.untagged_summary(items), min_n=analysis.MIN_N, solid_n=analysis.SOLID_N,
-        stale_days=analysis.STALE_DAYS, all_nodes=nodes, **{f"t_{k}": v for k, v in tree_context(conn, view).items()},
+        stale_days=analysis.STALE_DAYS, all_nodes=nodes, tab=tab, tabs=TABS,
     )

@@ -36,15 +36,17 @@
     if (n) return `<span class="it-name">${esc(n.name)}</span><span class="it-path">${esc(n.path.split(" > ").slice(0, -1).join(" › "))}</span>`
       + (it.description ? `<span class="it-words">“${esc(it.description)}”</span>` : "");
     if (it.description) return `<span class="it-words main">“${esc(it.description)}”</span><span class="it-path">no move linked yet</span>`;
-    if (it.struggle) return `<span class="it-words main">⚠ ${esc(it.struggle)}</span>`;
+    if (it.struggle) return `<span class="it-words main">${esc(it.struggle)}</span>`;
     return `<span class="muted">Describe it…</span>`;
   }
 
+  const SVG = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I_CHECK = SVG('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), I_X = SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
   function outcomeButtons(it) {
-    const [g, b] = it.part === "drill" ? ["👍 Went well", "👎 Struggled"] : it.sub ? ["Landed", "Conceded"] : ["Went well", "Went poorly"];
+    const [g, b] = it.part === "drill" ? ["Went well", "Struggled"] : it.sub ? ["Landed", "Conceded"] : ["Went well", "Went poorly"];
     return `<div class="oc" role="group" aria-label="Outcome">
-      <button type="button" class="oc-good ${it.outcome === "good" ? "on" : ""}" data-act="outcome" data-v="good" aria-pressed="${it.outcome === "good"}">${g}</button>
-      <button type="button" class="oc-bad ${it.outcome === "bad" ? "on" : ""}" data-act="outcome" data-v="bad" aria-pressed="${it.outcome === "bad"}">${b}</button></div>`;
+      <button type="button" class="oc-good ${it.outcome === "good" ? "on" : ""}" data-act="outcome" data-v="good" aria-pressed="${it.outcome === "good"}" aria-label="${g}" title="${g}">${I_CHECK}</button>
+      <button type="button" class="oc-bad ${it.outcome === "bad" ? "on" : ""}" data-act="outcome" data-v="bad" aria-pressed="${it.outcome === "bad"}" aria-label="${b}" title="${b}">${I_X}</button></div>`;
   }
 
   function chips(it, field, values, labels) {
@@ -54,16 +56,16 @@
 
   function spBlock(it) {
     if (it.id && it.sp_id && !it._spChanged) {
-      return `<p class="sp-linked">⚠ Linked to a sticking point. <a href="/sticking/${it.sp_id}" target="_blank">view</a></p>`;
+      return `<p class="sp-linked">Linked to a sticking point · <a href="/sticking/${it.sp_id}" target="_blank">view</a></p>`;
     }
     const open = Picker.spsFor(it.node_id);
     if (!needsSp(it)) {
       return open.length ? `<div class="sp-open"><b>Open sticking points here:</b><ul>${open.map((s) => `<li>${esc(s.title)} <span class="muted small">(${s.status})</span></li>`).join("")}</ul></div>` : "";
     }
-    if (!open.length) return `<p class="sp-note">⚠ This will be saved as a new sticking point.</p>`;
-    return `<fieldset class="sp-choose"><legend>⚠ Is this one of your open sticking points?</legend>
+    if (!open.length) return `<p class="sp-note">Will be saved as a new sticking point.</p>`;
+    return `<fieldset class="sp-choose"><legend>Same as an open sticking point?</legend>
       ${open.map((s) => `<label class="radio"><input type="radio" name="sp-${it.key}" data-act="sp" value="${s.id}" ${it.sp_id == s.id ? "checked" : ""}>
-        Same issue: ${esc(s.title)} <span class="muted small">${esc(s.where)} · ${s.status}</span></label>`).join("")}
+        <span>Same issue: ${esc(s.title)}<span class="tiny muted" style="display:block">${esc(s.where)} · ${s.status}</span></span></label>`).join("")}
       <label class="radio"><input type="radio" name="sp-${it.key}" data-act="sp" value="" ${!it.sp_id ? "checked" : ""}> No, a new sticking point</label></fieldset>`;
   }
 
@@ -79,17 +81,17 @@
     return `<div class="${cls}" data-key="${it.key}">
       <div class="item-head">
         <button type="button" class="item-title" data-act="toggle" aria-expanded="${it.open}">${title(it)}
-          ${spCount && !it.open ? `<span class="badge warn">⚠ ${spCount} open</span>` : ""}
-          ${it.struggle && !it.open ? `<span class="it-struggle">⚠ struggled: ${esc(it.struggle)}</span>` : ""}
+          ${it.struggle && !it.open ? `<span class="it-struggle">Struggled with: ${esc(it.struggle)}</span>` : ""}
+          ${spCount && !it.open ? `<span class="it-path">${spCount} open sticking point${spCount > 1 ? "s" : ""} here</span>` : ""}
         </button>
         ${outcomeButtons(it)}
       </div>
       ${it.open ? `<div class="item-body">
-        <div class="move-line">${it.node_id ? `Move: <b>${esc(Picker.node(it.node_id)?.path || "?")}</b>` : `<span class="muted">No move linked. That's fine, you can link it later.</span>`}
+        <div class="move-line">${it.node_id ? `<span>${esc(Picker.node(it.node_id)?.path || "?")}</span>` : `<span>No move linked. That's fine, you can link it later.</span>`}
           <button type="button" class="link-btn" data-act="pick">${it.node_id ? "change" : "pick a move"}</button>
           ${it.node_id ? `<button type="button" class="link-btn" data-act="unlink">unlink</button>` : ""}</div>
         <label>In my own words<textarea rows="2" data-field="description" placeholder="What was it?">${esc(it.description)}</textarea></label>
-        <label>Struggled with <span class="muted small">(creates a sticking point, even if it went well)</span><textarea rows="2" data-field="struggle" placeholder="e.g. switching my guard leg while keeping the other wrapped">${esc(it.struggle)}</textarea></label>
+        <label>Struggled with <span class="faint">· becomes a sticking point, even if it went well</span><textarea rows="2" data-field="struggle" placeholder="e.g. switching my guard leg while keeping the other wrapped">${esc(it.struggle)}</textarea></label>
         <label>Note<textarea rows="2" data-field="note">${esc(it.note)}</textarea></label>
         <div class="tag-row"><span class="tag-label">Top / bottom</span>${chips(it, "side", ["top", "bottom"])}</div>
         <div class="tag-row"><span class="tag-label">Goal</span>${chips(it, "goal", GOALS)}</div>
@@ -100,7 +102,7 @@
           ${it.part === "spar" && !it.sub ? `<button type="button" class="link-btn" data-act="tosub">mark as a submission</button>` : ""}
           ${it.sub ? `<button type="button" class="link-btn" data-act="unsub">not a submission</button>` : ""}
           <button type="button" class="link-btn danger" data-act="remove">remove</button>
-          <button type="button" class="btn small" data-act="toggle">done</button>
+          <button type="button" class="btn small" data-act="toggle">Done</button>
         </div>
       </div>` : ""}
     </div>`;
@@ -108,17 +110,17 @@
 
   function render() {
     const drills = state.items.filter((i) => i.part === "drill");
-    document.getElementById("items-drill").innerHTML = drills.map(itemHTML).join("") || `<p class="muted empty">Nothing yet. Leave it empty if there was no drilling.</p>`;
+    document.getElementById("items-drill").innerHTML = drills.map(itemHTML).join("") || `<p class="empty">Nothing yet. Leave empty if there was no drilling.</p>`;
     const spar = state.items.filter((i) => i.part === "spar");
     const groups = [
       ["Went well", spar.filter((i) => !i.sub && i.outcome === "good")],
       ["Went poorly", spar.filter((i) => !i.sub && i.outcome === "bad")],
-      ["Not rated yet", spar.filter((i) => !i.sub && !i.outcome)],
+      ["Not marked yet", spar.filter((i) => !i.sub && !i.outcome)],
       ["Submissions", spar.filter((i) => i.sub)],
     ];
     document.getElementById("spar-groups").innerHTML = spar.length
       ? groups.filter(([, l]) => l.length).map(([h, l]) => `<h3>${h}</h3><div class="items">${l.map(itemHTML).join("")}</div>`).join("")
-      : `<p class="muted empty">Nothing yet. Leave it empty if you didn't spar.</p>`;
+      : `<p class="empty">Nothing yet. Leave empty if you didn't spar.</p>`;
     document.getElementById("copy-drills").hidden = !drills.length;
   }
 

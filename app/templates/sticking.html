@@ -1,75 +1,74 @@
 {% extends "base.html" %}
 {% block content %}
-<p class="crumbs small"><a href="/sticking">Sticking points</a></p>
-<section class="card">
-  <h1>⚠ {{ sp.title }}</h1>
-  <p class="small muted">{% if sp.node_id and nodes.get(sp.node_id) %}<a href="/nodes/{{ sp.node_id }}">{{ nodes[sp.node_id].path }}</a>{% else %}No move linked{% endif %}
-    · came up {{ sp.n_occ }}×{% if sp.last_seen %}, last {{ sp.last_seen|nice_date }}{% endif %}</p>
-  <form method="post" action="/sticking/{{ sp.id }}/status">
-    <div class="seg three">
-      {% for st in ['struggling','improving','solved'] %}<label><input type="radio" name="status" value="{{ st }}" {{ 'checked' if sp.status == st }} onchange="this.form.requestSubmit()"><span>{{ st|capitalize }}</span></label>{% endfor %}
-    </div>
-    <details><summary class="small">Add a note with the update</summary>
-      <textarea name="note" rows="2" placeholder="e.g. got it twice tonight by keeping my knee in"></textarea>
-      <button class="btn small">Save status + note</button></details>
-  </form>
-  <div class="focus-actions">
-  {% if sp.focus_id %}
-    <form method="post" action="/focus/{{ sp.focus_id }}/end"><input type="hidden" name="back" value="/sticking/{{ sp.id }}"><span class="badge info">🎯 Current focus</span> <button class="btn small ghost">End focus</button></form>
-  {% elif sp.status != 'solved' %}
-    {% if n_focus < max_focus %}
-    <form method="post" action="/sticking/{{ sp.id }}/focus"><button class="btn">🎯 Make this a focus</button></form>
-    {% else %}<p class="small muted">You already have {{ max_focus }} focus points. <a href="/focus">End one</a> to focus on this.</p>{% endif %}
-  {% endif %}
+<nav class="crumbs"><a href="/sticking">Sticking points</a></nav>
+<h1>{{ sp.title }}</h1>
+<p class="small muted">{% if sp.node_id and nodes.get(sp.node_id) %}<a href="/nodes/{{ sp.node_id }}">{{ nodes[sp.node_id].path }}</a> · {% endif %}came up {{ sp.n_occ }}×{% if sp.last_seen %}, last {{ sp.last_seen|nice_date }}{% endif %}</p>
+
+<form method="post" action="/sticking/{{ sp.id }}/status">
+  <div class="seg">
+    {% for st in ['struggling','improving','solved'] %}<label><input type="radio" name="status" value="{{ st }}" {{ 'checked' if sp.status == st }} onchange="this.form.requestSubmit()"><span>{{ st|capitalize }}</span></label>{% endfor %}
   </div>
-</section>
+  <details><summary class="disclose">Add a note to the history</summary>
+    <textarea name="note" rows="2" placeholder="e.g. got it twice tonight by keeping my knee in"></textarea>
+    <input type="hidden" name="status_keep" value="1">
+    <button class="btn small" style="margin-top:8px" name="status" value="{{ sp.status }}">Save note</button></details>
+</form>
 
-<section class="card">
-  <h2>When it came up</h2>
+<div class="focus-actions">
+{% if sp.focus_id %}
+  <form method="post" action="/focus/{{ sp.focus_id }}/end"><input type="hidden" name="back" value="/sticking/{{ sp.id }}">
+    <span class="tag accent">{{ icon('target', size=13) }} Current focus</span> <button class="btn small ghost">End focus</button></form>
+{% elif sp.status != 'solved' %}
+  {% if n_focus < max_focus %}
+  <form method="post" action="/sticking/{{ sp.id }}/focus"><button class="btn small">{{ icon('target', size=16) }} Make this a focus</button></form>
+  {% else %}<p class="small muted">You already have {{ max_focus }} focus points. <a href="/focus">End one</a> to focus on this.</p>{% endif %}
+{% endif %}
+</div>
+
+<div class="section-title"><h2>When it came up</h2></div>
+<div class="card" style="padding-top:2px;padding-bottom:2px">
   {% if occurrences %}<ul class="ro-list">{% for it in occurrences %}
-    <li class="small muted"><a href="/sessions/{{ it.sid }}">{{ it.date|nice_date }}</a></li>{% include "_item_line.html" %}{% endfor %}</ul>
-  {% else %}<p class="muted">No logged items.</p>{% endif %}
-</section>
+    <li class="ro-date"><a href="/sessions/{{ it.sid }}" class="faint">{{ it.date|nice_date }}</a></li>{% include "_item_line.html" %}{% endfor %}</ul>
+  {% else %}<p class="muted" style="margin:12px 0">No logged items.</p>{% endif %}
+</div>
 
-<section class="card">
-  <h2>History</h2>
+<div class="section-title"><h2>History</h2></div>
+<div class="card">
   <ul class="timeline">
-  {% for h in history %}<li><b>{{ h.status }}</b> <span class="muted small">{{ h.changed_at|nice_dt }}</span>{% if h.note %}<br><span class="small">{{ h.note }}</span>{% endif %}</li>{% endfor %}
+  {% for h in history %}<li>{{ h.status|capitalize }} <span class="faint small">· {{ h.changed_at|nice_dt }}</span>{% if h.note %}<br><span class="small muted">{{ h.note }}</span>{% endif %}</li>{% endfor %}
   </ul>
-</section>
+</div>
 
 {% if focus_hist %}
-<section class="card">
-  <h2>Focus history</h2>
+<div class="section-title"><h2>Focus history</h2></div>
+<div class="card">
   {% for f in focus_hist %}
-    <p class="small">{{ f.started_at|nice_dt }} → {{ f.ended_at|nice_dt if f.ended_at else 'now' }}</p>
-    <p>{% for c in f.checks %}<span class="badge {{ 'good' if c.result == 'worked' else 'info' if c.result == 'tried' else '' }}" title="{{ c.date }}">{{ c.result.replace('_',' ') }}</span> {% else %}<span class="muted small">No checks yet.</span>{% endfor %}</p>
+    <p class="small muted" style="margin-bottom:4px">{{ f.started_at|nice_dt }} → {{ f.ended_at|nice_dt if f.ended_at else 'now' }}</p>
+    <p>{% for c in f.checks %}<span class="tag {{ 'good' if c.result == 'worked' else 'accent' if c.result == 'tried' else '' }}" title="{{ c.date }}">{{ c.result.replace('_',' ') }}</span> {% else %}<span class="faint small">No checks yet.</span>{% endfor %}</p>
   {% endfor %}
-</section>
+</div>
 {% endif %}
 
 {% if questions %}
-<section class="card">
-  <h2>Coach notes on {{ nodes[sp.node_id].name }}</h2>
-  {% for q in questions %}<p><b>Q:</b> {{ q.question }}{% if q.answer %}<br><b>Coach:</b> {{ q.answer|nl2br }}{% endif %}</p>{% endfor %}
-</section>
+<div class="section-title"><h2>Coach, on {{ nodes[sp.node_id].name }}</h2></div>
+<div class="card">{% for q in questions %}<div class="cq"><p>{{ q.question }}</p>{% if q.answer %}<p class="answer small">{{ q.answer|nl2br }}</p>{% endif %}</div>{% endfor %}</div>
 {% endif %}
 
 <details class="card">
-  <summary><b>Edit or merge</b></summary>
+  <summary class="disclose" style="padding:0">Edit or merge</summary>
   <form method="post" action="/sticking/{{ sp.id }}/edit" class="pick-form">
     <label>Title<input name="title" value="{{ sp.title }}" required></label>
     <input type="hidden" name="node_id" value="{{ sp.node_id or '' }}">
-    <p class="small">Move: <span class="pick-label">{{ nodes[sp.node_id].path if sp.node_id and nodes.get(sp.node_id) else 'none' }}</span>
+    <p class="small muted">Move: <span class="pick-label">{{ nodes[sp.node_id].path if sp.node_id and nodes.get(sp.node_id) else 'none' }}</span>
       <button type="button" class="link-btn" data-pick-into data-field="node_id">change</button></p>
-    <button class="btn primary">Save</button>
+    <button class="btn primary small">Save</button>
   </form>
   {% if others %}
   <hr>
   <form method="post" action="/sticking/{{ sp.id }}/merge" onsubmit="return confirm('Merge into the chosen sticking point? Its history and occurrences are combined.')">
-    <h3>Same as another sticking point?</h3>
+    <h3 style="margin-top:0">Same as another sticking point?</h3>
     <select name="target_id">{% for o in others %}<option value="{{ o.id }}">{{ o.title }}</option>{% endfor %}</select>
-    <button class="btn danger">Merge into it</button>
+    <button class="btn small danger" style="margin-top:8px">Merge into it</button>
   </form>
   {% endif %}
 </details>
@@ -77,6 +76,6 @@
 {% endblock %}
 {% block scripts %}
 <script>window.BJJ = { picker: {{ picker|tojson }} };</script>
-<script src="/static/picker.js?v=1"></script>
-<script src="/static/pickform.js?v=1"></script>
+<script src="/static/picker.js?v=2"></script>
+<script src="/static/pickform.js?v=2"></script>
 {% endblock %}

@@ -58,7 +58,10 @@ def test_work_on_next_explains_itself(client, conn):
     assert w[0]["title"] == "kept losing my guard"  # no move linked: focus + struggling + recent = 8
     assert w[0]["score"] == 8
     assert {r["key"] for r in w[0]["reasons"]} == {"focus", "sp_struggling", "sp_recent"}
-    assert "How it's calculated" in work.text
+    assert "kept losing my guard" in work.text
+    assert "Work on next: scoring" in client.get("/dashboard?tab=how").text
+    for tab in ("areas", "progress"):
+        assert client.get(f"/dashboard?tab={tab}").status_code == 200
     # sticking points on a move are folded into that move's entry
     switch = [x for x in w if x["title"] == "Switching guard leg"][0]
     assert any("switching my guard leg while keeping" in r["label"] for r in switch["reasons"])

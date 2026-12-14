@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Sessions</h1>
-<section class="card">
+<div class="list">
 {% for s in sessions %}
-  <a class="row-link" href="/sessions/{{ s.id }}">
-    <strong>{{ s.date|nice_date }}</strong>
-    <span class="muted small">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %} · {{ s.n_drill }} drilled · {{ s.n_spar }} sparring{% if s.injury_note %} · 🩹{% endif %}</span>
+  <a class="row" href="/sessions/{{ s.id }}">
+    <div class="row-main"><div class="row-title">{{ s.date|nice_date }}</div>
+      <div class="row-sub">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}</div></div>
+    <div class="row-end">{% if s.injury_note %}<span class="tag warn" title="injury note">{{ icon('pulse', size=13) }}</span>{% endif %}{{ s.n_drill + s.n_spar }} items {{ icon('chevron', 'faint', 18) }}</div>
   </a>
 {% else %}
-  <p class="muted">Nothing logged yet. <a href="/log">Log your first session.</a></p>
+  <p class="empty-state">Nothing logged yet. <a href="/log">Log your first session</a></p>
 {% endfor %}
-</section>
+</div>
 {% endblock %}

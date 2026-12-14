@@ -1,15 +1,88 @@
 {% extends "base.html" %}
+{% block title %}Moves{% endblock %}
 {% block content %}
-<div class="seg" role="tablist">
-  <a class="seg-a {{ 'on' if view == 'all' }}" href="/tree?view=all">Everything</a>
-  <a class="seg-a {{ 'on' if view == 'mine' }}" href="/tree?view=mine">★ My game</a>
+<div class="toolbar">
+  <div class="seg" role="tablist" aria-label="Show">
+    <a class="seg-a {{ 'on' if view == 'all' }}" href="/tree?view=all">Everything</a>
+    <a class="seg-a {{ 'on' if view == 'mine' }}" href="/tree?view=mine">{{ icon('star', size=16) }} My game</a>
+  </div>
+  <div class="seg" role="tablist" aria-label="Layout" style="flex:0 0 auto">
+    <a class="seg-a {{ 'on' if mode == 'diagram' }}" href="/tree?mode=diagram{% if pos %}&pos={{ pos }}{% endif %}" aria-label="Diagram" title="Diagram" style="padding:0 12px">{{ icon('diagram', size=18) }}</a>
+    <a class="seg-a {{ 'on' if mode == 'table' }}" href="/tree?mode=table{% if pos %}&pos={{ pos }}{% endif %}" aria-label="Table" title="Table" style="padding:0 12px">{{ icon('table', size=18) }}</a>
+  </div>
 </div>
-{% if view == 'mine' and not game.core %}
-<section class="card">
-  <p>You haven't starred anything yet. Open a position or move and tap <b>☆ Part of my game</b>. Starring never changes your history or ratings.</p>
-</section>
-{% else %}
-<section class="card">{% include "_tree.html" %}</section>
+
+{% if view == 'all' %}
+<form class="scope" method="get" action="/tree">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <select name="pos" onchange="this.form.submit()" aria-label="Position">
+    <option value="">All positions</option>
+    {% for p in positions %}<option value="{{ p.id }}" {{ 'selected' if pos == p.id }}>{{ p.name }}</option>{% endfor %}
+  </select>
+  {% if pos %}<a class="btn small" href="/nodes/{{ pos }}">Open</a>{% endif %}
+</form>
 {% endif %}
-<p><a class="btn" href="/moves">Manage moves</a></p>
+
+{% if view == 'mine' and game and not game.core %}
+  <div class="card empty-state">
+    <p>Nothing starred yet.</p>
+    <p class="small">Open any position or move and tap <b>Part of my game</b>. Starring never changes your history or ratings.</p>
+  </div>
+{% elif mode == 'diagram' %}
+  <div class="diagram-wrap" id="diagram">
+    {{ svg }}
+    <div class="diagram-ctrl">
+      <button type="button" class="icon-btn" data-zoom="in" aria-label="Zoom in">{{ icon('plus', size=18) }}</button>
+      <button type="button" class="icon-btn" data-zoom="out" aria-label="Zoom out">{{ icon('minus', size=18) }}</button>
+      <button type="button" class="icon-btn" data-zoom="fit" aria-label="Fit to screen">{{ icon('fit', size=18) }}</button>
+    </div>
+    <div class="diagram-hint">Drag to move · pinch to zoom · tap a box to open</div>
+  </div>
+  <div class="legend">
+    <span><b>64%</b>&nbsp;how often it went well</span>
+    <span><i class="lg-bar" style="background:var(--good)"></i>going well</span>
+    <span><i class="lg-bar" style="background:var(--bad)"></i>struggling</span>
+    <span><i class="lg-bar" style="background:var(--line)"></i>not enough data</span>
+    <span><i class="lg-line"></i>leads to</span>
+    {% if view == 'mine' %}<span><i class="lg-box"></i>connecting step</span><span><i class="lg-line weak"></i>weak link</span>{% elif pos %}<span><i class="lg-box"></i>another position</span>{% endif %}
+    <span><i class="dot" style="background:var(--warn)"></i>sticking point</span>
+    <span><span class="star">★</span>my game</span>
+  </div>
+  {% if view == 'all' and not pos %}<p class="small muted">Tap a position to see its moves and where they lead.</p>{% endif %}
+{% else %}
+  <input type="search" class="mtable-search" id="mt-q" placeholder="Filter moves…" aria-label="Filter moves">
+  <label class="check small" style="margin:0 2px 10px"><input type="checkbox" id="mt-hide" checked> Hide moves with no data yet</label>
+  <div class="card" style="padding:4px 0">
+  <div class="table-wrap">
+  <table class="mtable" id="mtable">
+    <thead><tr>
+      <th data-sort="name">Move</th><th class="num" data-sort="drill" title="times drilled">Drill</th><th class="num" data-sort="spar" title="times in sparring">Spar</th>
+      <th class="num" data-sort="rate" title="how often it went well">Well</th><th class="num" data-sort="sps" title="open sticking points">Stuck</th><th class="num" data-sort="last" title="last drilled">Last</th>
+    </tr></thead>
+    <tbody>
+    {% set ns = namespace(pos='') %}
+    {% for r in rows %}
+      {% if r.position != ns.pos %}{% set ns.pos = r.position %}<tr class="grp"><td colspan="6">{{ r.position }}</td></tr>{% endif %}
+      <tr class="{{ 'subpos' if r.kind == 'subposition' }}" data-name="{{ r.name|lower }} {{ r.parent|lower }} {{ r.position|lower }}"
+          data-drill="{{ r.drill_n }}" data-spar="{{ r.spar_n }}" data-rate="{{ r.rate if r.rate is not none else -1 }}"
+          data-sps="{{ r.sps }}" data-last="{{ r.last_drilled or '' }}" data-empty="{{ 1 if not (r.drill_n or r.spar_n or r.sps) else 0 }}">
+        <td class="mname"><a href="/nodes/{{ r.id }}">{{ r.name }}</a>{% if r.starred %} <span class="star">★</span>{% endif %}
+          <span class="tiny">{% if r.kind == 'move' %}{{ r.parent }}{% else %}sub-position{% endif %}{% if r.connecting %} · connecting step{% endif %}{% if r.stale %} · not drilled lately{% endif %}</span></td>
+        <td class="num">{{ r.drill_n or '' }}</td>
+        <td class="num">{{ r.spar_n or '' }}</td>
+        <td class="num">{% if r.rate is not none %}<span class="rate"><i class="dot {{ r.cls }}"></i>{{ r.rate|pct }}</span>{% elif r.rated %}<span class="faint" title="not enough data yet">{{ r.good }}/{{ r.rated }}</span>{% endif %}{% if r.weak %} <span class="tag bad">weak</span>{% endif %}</td>
+        <td class="num">{% if r.sps %}<span class="tag warn">{{ r.sps }}</span>{% endif %}</td>
+        <td class="num small" style="white-space:nowrap">{{ r.last_drilled|short_date if r.last_drilled else '' }}</td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="empty-state">No moves here.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </div>
+  <p class="small muted">Well = how often it went well, shown as a % once there are {{ min_n }}+ rated items (before that, the raw count). Tap a column to sort.</p>
+{% endif %}
+<p><a class="btn small" href="/moves">Add or manage moves</a></p>
+{% endblock %}
+{% block scripts %}
+<script src="/static/moves.js?v=2"></script>
 {% endblock %}

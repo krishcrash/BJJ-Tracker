@@ -23,8 +23,10 @@ def test_connecting_steps(client, conn):
     assert g["connecting"] == {node_id(conn, UP), node_id(conn, BT)}
     assert node_id(conn, "Half guard (bottom)") in g["context"]
     assert node_id(conn, "Mount (top)") not in g["visible"]
-    page = client.get("/tree?view=mine").text
+    page = client.get("/tree?view=mine&mode=diagram").text
     assert "connecting step" in page and "Dog fight back take" in page and "Mount (top)" not in page
+    page = client.get("/tree?view=mine&mode=table").text
+    assert "connecting step" in page and "Dog fight back take" in page and "Armbar from mount" not in page
 
 
 def test_weak_and_stale_flags(client, conn):
@@ -50,4 +52,4 @@ def test_starred_link_pulls_in_endpoints(client, conn):
 
 def test_view_choice_remembered(client):
     client.get("/tree?view=mine")
-    assert "haven't starred anything" in client.get("/tree").text
+    assert "Nothing starred yet" in client.get("/tree").text

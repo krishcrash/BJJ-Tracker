@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Manage moves</h1>
-<p class="small muted">Browse the <a href="/tree?view=all">move tree</a> and open any position or move to edit, rename, merge, archive or link it.</p>
+<p class="small muted">To edit, rename, merge, archive or connect a move, open it from the <a href="/tree">Moves</a> page.</p>
 <section class="card" id="add">
-  <h2>Add a position, sub-position or move</h2>
+  <h2>Add</h2>
   <form method="post" action="/nodes">
     <label>Name<input name="name" required placeholder="e.g. Shin grab roll"></label>
     <label>Goes under<select name="parent_id">
@@ -16,19 +16,16 @@
     <button class="btn primary">Add</button>
   </form>
 </section>
-<section class="card">
-  <h2>Untagged items</h2>
-  <p>{{ n_untagged }} logged item{{ 's' if n_untagged != 1 }} described in your own words with no move linked. <a href="/untagged">Link them</a></p>
-</section>
-<section class="card">
-  <h2>Archived</h2>
-  {% for n in archived %}<a class="row-link" href="/nodes/{{ n.id }}"><strong>{{ n.name }}</strong><span class="muted small">{{ n.path }}</span></a>
-  {% else %}<p class="muted">None.</p>{% endfor %}
-</section>
+{% if n_untagged %}<p class="small"><a href="/untagged">{{ n_untagged }} untagged item{{ 's' if n_untagged != 1 }}</a> to link to moves.</p>{% endif %}
+{% if archived %}
+<div class="section-title"><h2>Archived</h2></div>
+<div class="list">
+  {% for n in archived %}<a class="row" href="/nodes/{{ n.id }}"><div class="row-main"><div class="row-title">{{ n.name }}</div><div class="row-sub">{{ n.path }}</div></div>{{ icon('chevron', 'faint', 18) }}</a>{% endfor %}
+</div>
+{% endif %}
 {% if merged %}
-<section class="card">
-  <h2>Merged</h2>
+<details class="card"><summary class="disclose" style="padding:0">Merged moves</summary>
   {% for n in merged %}<p class="small">{{ n.name }} → <a href="/nodes/{{ n.merged_into_id }}">{{ all_nodes[n.merged_into_id].name if all_nodes.get(n.merged_into_id) else '?' }}</a></p>{% endfor %}
-</section>
+</details>
 {% endif %}
 {% endblock %}

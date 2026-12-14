@@ -1,51 +1,50 @@
 {% extends "base.html" %}
 {% block content %}
-<a class="btn primary big block" href="/log">＋ Log a session</a>
+<h1>{{ greeting }}</h1>
 
-<section class="card focus-card">
-  <h2>🎯 Current focus</h2>
-  {% if focuses %}
-    {% for f in focuses %}
-    <a class="row-link" href="/sticking/{{ f.sticking_point_id }}">
-      <strong>{{ f.title }}</strong>
-      <span class="muted small">
-        {% if f.checks %}tried {{ f.counts.tried + f.counts.worked }} of {{ f.checks }} sessions · worked {{ f.counts.worked }}{% else %}not checked in yet{% endif %}
-      </span>
+{% if focuses %}
+<section class="hero-focus">
+  <div class="label">{{ icon('target', size=16) }} Current focus</div>
+  {% for f in focuses %}
+    <a href="/sticking/{{ f.sticking_point_id }}">
+      <div>{{ f.title }}</div>
+      <div class="meta">{% if f.checks %}Tried {{ f.counts.tried + f.counts.worked }} of {{ f.checks }} · worked {{ f.counts.worked }}{% else %}Not checked in yet{% endif %}</div>
     </a>
-    {% endfor %}
-  {% else %}
-    <p class="muted">No focus set. Open a <a href="/sticking">sticking point</a> and tap "Make focus".</p>
-  {% endif %}
-</section>
-
-{% if work_next %}
-<section class="card">
-  <h2>Work on next</h2>
-  <ol class="plain">
-  {% for w in work_next[:3] %}
-    <li><a href="{{ w.url }}">{{ w.title }}</a> <span class="muted small">{{ w.reasons|map(attribute='label')|join(' · ') }}</span></li>
   {% endfor %}
-  </ol>
-  <a class="small" href="/dashboard#work-next">Full list and how it's worked out →</a>
 </section>
 {% endif %}
 
-<section class="card stats-row">
-  <div><b>{{ week.n }}</b><span>sessions this week</span></div>
-  <div><b>{{ (week.mins / 60)|round(1) }}</b><span>hours this week</span></div>
-  <a href="/sticking"><b>{{ n_open_sps }}</b><span>open sticking points</span></a>
-  <a href="/coach"><b>{{ open_q }}</b><span>questions for coach</span></a>
-</section>
+<a class="btn primary big block" href="/log">{{ icon('plus') }} Log a session</a>
 
-<section class="card">
-  <h2>Recent sessions</h2>
+<div class="stats">
+  <div class="stat"><b>{{ week.n }}</b><span>sessions this week</span></div>
+  <a class="stat" href="/sticking"><b>{{ n_open_sps }}</b><span>sticking points</span></a>
+  <a class="stat" href="/coach"><b>{{ open_q }}</b><span>coach questions</span></a>
+</div>
+
+{% if work_next %}
+<div class="section-title"><h2>Work on next</h2><a href="/dashboard">See why</a></div>
+<div class="list">
+  {% for w in work_next[:3] %}
+  <a class="row" href="{{ w.url }}">
+    <div class="row-main"><div class="row-title">{{ w.title }}</div><div class="row-sub">{{ w.reasons[0].label }}</div></div>
+    {{ icon('chevron', 'faint', 18) }}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title"><h2>Recent sessions</h2><a href="/sessions">All</a></div>
+<div class="list">
   {% for s in recent %}
-    <a class="row-link" href="/sessions/{{ s.id }}">
-      <strong>{{ s.date|nice_date }}</strong>
-      <span class="muted small">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}</span>
+    <a class="row" href="/sessions/{{ s.id }}">
+      <div class="row-main"><div class="row-title">{{ s.date|nice_date }}</div>
+        <div class="row-sub">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}</div></div>
+      {{ icon('chevron', 'faint', 18) }}
     </a>
   {% else %}
-    <p class="muted">Nothing logged yet.</p>
+    <p class="empty-state">Nothing logged yet.</p>
   {% endfor %}
-</section>
+</div>
+{% if not focuses %}<p class="small muted">Tip: pick one or two <a href="/sticking">sticking points</a> as your focus and they'll show up here before class.</p>{% endif %}
 {% endblock %}

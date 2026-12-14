@@ -1,29 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card">
-  <h2>{{ s.date|nice_date }} <span class="muted small">{{ s.date }}</span></h2>
-  <p>{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}</p>
-  {% if s.notes %}<p class="notes">{{ s.notes|nl2br }}</p>{% endif %}
-  {% if s.injury_note %}<p class="injury-note">🩹 {{ s.injury_note|nl2br }}</p>{% endif %}
-  <a class="btn" href="/sessions/{{ s.id }}/edit">Edit</a>
-</section>
+<div class="node-head">
+  <h1>{{ s.date|nice_date }}</h1>
+  <a class="btn small" href="/sessions/{{ s.id }}/edit" style="margin-top:8px">{{ icon('edit', size=16) }} Edit</a>
+</div>
+<p class="muted">{{ 'Gi' if s.gi == 'gi' else 'No-gi' }} · {{ s.session_type }}{% if s.duration_min %} · {{ s.duration_min }} min{% endif %}{% if s.date|nice_date != s.date %} · <span class="faint">{{ s.date }}</span>{% endif %}</p>
+{% if s.notes %}<div class="card">{{ s.notes|nl2br }}</div>{% endif %}
+{% if s.injury_note %}<p class="injury-note">{{ icon('pulse', size=18) }}<span>{{ s.injury_note|nl2br }}</span></p>{% endif %}
 {% set drills = items|selectattr('part','equalto','drill')|list %}
 {% set spar = items|selectattr('part','equalto','spar')|list %}
-<section class="card">
-  <h2>Drilled</h2>
-  {% if drills %}<ul class="ro-list">{% for it in drills %}{% include "_item_line.html" %}{% endfor %}</ul>{% else %}<p class="muted">No drilling logged.</p>{% endif %}
-</section>
-<section class="card">
-  <h2>Sparring</h2>
-  {% if spar %}<ul class="ro-list">{% for it in spar %}{% include "_item_line.html" %}{% endfor %}</ul>{% else %}<p class="muted">No sparring logged.</p>{% endif %}
-</section>
+<div class="section-title"><h2>Drilled</h2></div>
+<div class="card" style="padding-top:2px;padding-bottom:2px">
+  {% if drills %}<ul class="ro-list">{% for it in drills %}{% include "_item_line.html" %}{% endfor %}</ul>{% else %}<p class="muted" style="margin:12px 0">No drilling logged.</p>{% endif %}
+</div>
+<div class="section-title"><h2>Sparring</h2></div>
+<div class="card" style="padding-top:2px;padding-bottom:2px">
+  {% if spar %}<ul class="ro-list">{% for it in spar %}{% include "_item_line.html" %}{% endfor %}</ul>{% else %}<p class="muted" style="margin:12px 0">No sparring logged.</p>{% endif %}
+</div>
 {% if checks %}
-<section class="card">
-  <h2>Focus check</h2>
-  <ul class="plain">{% for c in checks %}<li>{{ c.title }}: <b>{{ c.result.replace('_',' ') }}</b></li>{% endfor %}</ul>
-</section>
+<div class="section-title"><h2>Focus</h2></div>
+<div class="card">{% for c in checks %}<div class="rank-row"><span>{{ c.title }}</span><span class="tag {{ 'good' if c.result == 'worked' else 'accent' if c.result == 'tried' else '' }}">{{ c.result.replace('_',' ') }}</span></div>{% endfor %}</div>
 {% endif %}
-<form method="post" action="/sessions/{{ s.id }}/delete" onsubmit="return confirm('Delete this session and its items? This cannot be undone.')">
-  <button class="btn danger ghost">Delete session</button>
+<form method="post" action="/sessions/{{ s.id }}/delete" onsubmit="return confirm('Delete this session and its items? This cannot be undone.')" style="margin-top:20px">
+  <button class="btn small ghost danger">Delete session</button>
 </form>
 {% endblock %}

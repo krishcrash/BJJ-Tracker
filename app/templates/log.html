@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Edit session' if session.id else 'Log session' }}{% endblock %}
 {% block body_class %}has-savebar{% endblock %}
-{% block header %}<a class="brand" href="/">BJJ Tracker</a><span class="hdr-sub">{{ 'Edit session' if session.id else 'Log session' }}</span>{% endblock %}
 {% block content %}
-<div id="draft-banner" class="flash warn" hidden>
-  You have unsaved changes from <span id="draft-when"></span>.
+<h1>{{ 'Edit session' if session.id else 'Log session' }}</h1>
+<div id="draft-banner" class="flash warn" style="margin:0 0 12px" hidden>
+  Unsaved changes from <span id="draft-when"></span>.
   <button type="button" class="btn small" id="draft-restore">Restore</button>
   <button type="button" class="btn small ghost" id="draft-discard">Discard</button>
 </div>
@@ -13,7 +13,7 @@
 <section class="card">
   <div class="grid2">
     <label>Date<input type="date" name="date" required></label>
-    <label>Length (min)<input type="number" name="duration_min" inputmode="numeric" min="0" max="1440" step="5"></label>
+    <label>Minutes<input type="number" name="duration_min" inputmode="numeric" min="0" max="1440" step="5"></label>
   </div>
   <div class="seg" role="radiogroup" aria-label="Gi or no-gi">
     <label><input type="radio" name="gi" value="gi"><span>Gi</span></label>
@@ -22,34 +22,36 @@
   <div class="chips" id="session-types" role="radiogroup" aria-label="Session type">
     {% for t in session_types %}<label class="chip"><input type="radio" name="session_type" value="{{ t }}"><span>{{ t }}</span></label>{% endfor %}
   </div>
-  <label>Notes<textarea name="notes" rows="3" placeholder="How did it go? Anything you want to remember…"></textarea></label>
+  <label>Notes<textarea name="notes" rows="3" placeholder="How did it go?"></textarea></label>
   <details class="injury" id="injury-box">
-    <summary>🩹 Injury / niggle note</summary>
+    <summary class="disclose">{{ icon('pulse', size=16) }} Injury or niggle</summary>
     <textarea name="injury_note" rows="2" placeholder="e.g. left knee a bit sore after the knee slice drill"></textarea>
   </details>
 </section>
 
 <section class="card part" id="part-drill">
-  <h2>What we drilled</h2>
+  <h2>Drilled</h2>
   <div class="items" id="items-drill"></div>
   <div class="add-row">
-    <button type="button" class="btn" data-add="drill">＋ Move</button>
-    <button type="button" class="btn ghost" data-add-words="drill">＋ My own words</button>
+    <button type="button" class="btn" data-add="drill">{{ icon('search', size=18) }} Add move</button>
+    <button type="button" class="btn" data-add-words="drill">{{ icon('edit', size=18) }} Own words</button>
   </div>
-  {% if last_session_id %}<button type="button" class="link-btn" data-copy-last="drill">⟲ Copy from last session</button>{% endif %}
+  {% if last_session_id %}<div class="part-tools"><button type="button" class="link-btn" data-copy-last="drill">Copy from last session</button></div>{% endif %}
 </section>
 
 <section class="card part" id="part-spar">
-  <h2>What happened in sparring</h2>
+  <h2>Sparring</h2>
   <div id="spar-groups"></div>
   <div class="add-grid">
-    <button type="button" class="btn good" data-add="spar" data-outcome="good">＋ Went well</button>
-    <button type="button" class="btn bad" data-add="spar" data-outcome="bad">＋ Went poorly</button>
-    <button type="button" class="btn good ghost" data-add="spar" data-outcome="good" data-sub="1">＋ Sub landed</button>
-    <button type="button" class="btn bad ghost" data-add="spar" data-outcome="bad" data-sub="1">＋ Sub conceded</button>
+    <button type="button" class="btn" data-add="spar" data-outcome="good"><span class="dot good"></span> Went well</button>
+    <button type="button" class="btn" data-add="spar" data-outcome="bad"><span class="dot bad"></span> Went poorly</button>
+    <button type="button" class="btn" data-add="spar" data-outcome="good" data-sub="1">Sub landed</button>
+    <button type="button" class="btn" data-add="spar" data-outcome="bad" data-sub="1">Sub conceded</button>
   </div>
-  <button type="button" class="link-btn" id="copy-drills">⇣ Copy today's drills here</button>
-  {% if last_session_id %}<button type="button" class="link-btn" data-copy-last="spar">⟲ Copy from last session</button>{% endif %}
+  <div class="part-tools">
+    <button type="button" class="link-btn" id="copy-drills">Copy today's drills here</button>
+    {% if last_session_id %}<button type="button" class="link-btn" data-copy-last="spar">Copy from last session</button>{% endif %}
+  </div>
 </section>
 </form>
 
@@ -82,6 +84,6 @@ window.BJJ = {
   lastSessionId: {{ last_session_id|tojson }},
 };
 </script>
-<script src="/static/picker.js?v=1"></script>
-<script src="/static/log.js?v=1"></script>
+<script src="/static/picker.js?v=2"></script>
+<script src="/static/log.js?v=2"></script>
 {% endblock %}

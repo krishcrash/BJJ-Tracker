@@ -2,13 +2,14 @@
 {% set n = nodes.get(it.node_id) if it.node_id else None %}
 {% set k = item_kind(it) %}
 <li class="ro-item oc-{{ it.outcome or 'none' }}">
-  <span class="kind-tag {{ k }}">{{ KIND_LABELS[k] }}{% if it.part == 'drill' and it.outcome %} · {{ 'went well' if it.outcome == 'good' else 'struggled' }}{% endif %}</span>
-  {% if n %}<a href="/nodes/{{ n.id }}"><b>{{ n.name }}</b></a> <span class="muted small">{{ n.path|parent_path }}</span>{% endif %}
-  {% if it.description %}<div class="words">“{{ it.description }}”</div>{% endif %}
-  {% if not n %}<div class="small"><a href="/untagged">link to a move</a></div>{% endif %}
-  {% if it.struggle %}<div class="struggle">⚠ Struggled with: {{ it.struggle }}</div>{% endif %}
+  <span class="kind-tag">{{ KIND_LABELS[k] }}{% if it.part == 'drill' and it.outcome %} · {{ 'went well' if it.outcome == 'good' else 'struggled' }}{% endif %}</span>
+  {% if n and not (node is defined and node.id == n.id) %}<a href="/nodes/{{ n.id }}" style="color:var(--text);font-weight:550">{{ n.name }}</a> <span class="faint small">{{ n.path|parent_path }}</span>{% endif %}
+  {% if it.description %}<div class="words">{% if n %}<span class="muted">{{ it.description }}</span>{% else %}{{ it.description }} <a class="small" href="/untagged">link to a move</a>{% endif %}</div>{% endif %}
+  {% if it.struggle %}<div class="struggle">Struggled with: {{ it.struggle }}</div>{% endif %}
   {% if it.note %}<div class="note">{{ it.note|nl2br }}</div>{% endif %}
-  {% if it.side or it.goal %}<div class="tags">{% if it.side %}<span class="badge">{{ it.side }}</span>{% endif %}{% if it.goal %}<span class="badge">{{ it.goal }}</span>{% endif %}</div>{% endif %}
-  {% if it.opened_up %}<div class="small">↪ Opened up: {{ it.opened_up }}</div>{% endif %}
-  {% if sps is defined and it.sp_id and sps.get(it.sp_id) %}<div class="small"><a href="/sticking/{{ it.sp_id }}">⚠ {{ sps[it.sp_id].title }}</a> ({{ sps[it.sp_id].status }})</div>{% endif %}
+  {% if it.opened_up %}<div class="note">Opened up: {{ it.opened_up }}</div>{% endif %}
+  {% if it.side or it.goal or (sps is defined and it.sp_id and sps.get(it.sp_id)) %}<div class="tags">
+    {% if it.side %}<span class="tag">{{ it.side }}</span>{% endif %}{% if it.goal %}<span class="tag">{{ it.goal }}</span>{% endif %}
+    {% if sps is defined and it.sp_id and sps.get(it.sp_id) %}<a class="tag warn" href="/sticking/{{ it.sp_id }}">sticking point · {{ sps[it.sp_id].status }}</a>{% endif %}
+  </div>{% endif %}
 </li>
