@@ -71,7 +71,7 @@ def build(nodes: dict, links: list[dict], stats: dict, sp_all: dict) -> dict:
             "context": nid in context,
             "weak": nid in shown and is_weak(s_all),
             "sps": sp_all.get(nid, 0),
-            "stale": nid in shown and nodes[nid]["kind"] == "move" and analysis.stale(stats[nid]["own"]),
+            "stale": nid in core and nodes[nid]["kind"] == "move" and analysis.stale(stats[nid]["own"]),
         }
     weak_links = [l for l in links
                   if (l["starred"] or (l["from_node"], l["to_node"]) in path_links)
