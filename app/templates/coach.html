@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Questions for coach</h1>
+<section class="card">
+  <h2>Ask something</h2>
+  <form method="post" action="/coach" class="pick-form">
+    <input type="hidden" name="node_id" required>
+    <p class="small">About: <span class="pick-label muted">choose a move or position</span>
+      <button type="button" class="btn small" data-pick-into data-field="node_id">Choose…</button></p>
+    <textarea name="question" rows="2" required placeholder="e.g. How do I stop them taking my back when I post?"></textarea>
+    <button class="btn primary">Save question</button>
+  </form>
+</section>
+{% set open = qs|selectattr('answer','none')|list + qs|selectattr('answer','equalto','')|list %}
+<section class="card">
+  <h2>Waiting for an answer ({{ open|length }})</h2>
+  {% for q in open %}
+    <div class="cq">
+      <p><b>{{ q.question }}</b><br><a class="small" href="/nodes/{{ q.node_id }}">{{ nodes[q.node_id].path if nodes.get(q.node_id) else '?' }}</a> <span class="muted small">{{ q.asked_at|nice_dt }}</span></p>
+      <form method="post" action="/coach/{{ q.id }}/answer"><textarea name="answer" rows="2" placeholder="What did coach say?"></textarea><button class="btn small">Save answer</button></form>
+    </div>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+</section>
+<section class="card">
+  <h2>Answered</h2>
+  {% for q in qs if q.answer %}
+    <div class="cq">
+      <p><b>{{ q.question }}</b><br><a class="small" href="/nodes/{{ q.node_id }}">{{ nodes[q.node_id].path if nodes.get(q.node_id) else '?' }}</a></p>
+      <p class="answer">{{ q.answer|nl2br }} <span class="muted small">{{ q.answered_at|nice_dt }}</span></p>
+      <details class="small"><summary>edit / delete</summary>
+        <form method="post" action="/coach/{{ q.id }}/answer"><textarea name="answer" rows="3">{{ q.answer }}</textarea><button class="btn small">Save</button></form>
+        <form method="post" action="/coach/{{ q.id }}/delete" onsubmit="return confirm('Delete this question?')"><button class="btn small danger ghost">Delete</button></form>
+      </details>
+    </div>
+  {% else %}<p class="muted">None yet.</p>{% endfor %}
+</section>
+{% include "_picker.html" %}
+{% endblock %}
+{% block scripts %}
+<script>window.BJJ = { picker: {{ picker|tojson }} };</script>
+<script src="/static/picker.js?v=1"></script>
+<script src="/static/pickform.js?v=1"></script>
+{% endblock %}

@@ -250,3 +250,4 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .timeline li { margin: 0 0 10px; position: relative; }
 .timeline li::before { content: ""; position: absolute; left: -20px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .focus-actions { margin-top: 12px; }
+.cand { display: flex; align-items: center; gap: 8px; padding: 4px 0; }

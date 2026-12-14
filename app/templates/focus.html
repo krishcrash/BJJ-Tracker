@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>🎯 Focus</h1>
+<p class="small muted">Pick one or two sticking points to work on. They're shown on the home screen, and after sparring you're asked whether you tried each one.</p>
+<section class="card">
+  <h2>Current ({{ active|length }}/{{ max_focus }})</h2>
+  {% for f in active %}
+    <div class="sp-row">
+      <a href="/sticking/{{ f.sticking_point_id }}"><b>{{ f.title }}</b></a>
+      <div class="small muted">since {{ f.started_at|nice_dt }} · tried {{ f.counts.tried + f.counts.worked }}/{{ f.checks }} · worked {{ f.counts.worked }} · not tried {{ f.counts.not_tried }}</div>
+      <form method="post" action="/focus/{{ f.id }}/end"><button class="btn small ghost">End focus</button></form>
+    </div>
+  {% else %}<p class="muted">None.</p>{% endfor %}
+  {% if active|length < max_focus and candidates %}
+  <h3>Add a focus</h3>
+  {% for s in candidates[:12] %}
+    <form method="post" action="/sticking/{{ s.id }}/focus" class="cand"><input type="hidden" name="back" value="/focus">
+      <button class="btn small">＋</button> {{ s.title }} <span class="muted small">({{ s.status }})</span></form>
+  {% endfor %}
+  {% endif %}
+</section>
+{% set past = hist|rejectattr('ended_at','none')|list %}
+<section class="card">
+  <h2>History</h2>
+  {% for f in past %}
+    <div class="sp-row"><a href="/sticking/{{ f.sticking_point_id }}">{{ f.title }}</a> <span class="muted small">({{ f.status }})</span>
+      <div class="small muted">{{ f.started_at|nice_dt }} → {{ f.ended_at|nice_dt }} · tried {{ f.counts.tried + f.counts.worked }}/{{ f.checks }} · worked {{ f.counts.worked }}</div></div>
+  {% else %}<p class="muted">No past focus points yet.</p>{% endfor %}
+</section>
+{% endblock %}
