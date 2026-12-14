@@ -3,12 +3,12 @@ services:
     build: .
     image: bjj-tracker:latest
     restart: unless-stopped
-    # The app has no login of its own: it relies on Cloudflare Access.
-    # So by default the port is only reachable from this machine (127.0.0.1),
-    # i.e. through the cloudflared tunnel or an SSH port-forward.
-    # To try it on your phone over home Wi-Fi:  BJJ_BIND=0.0.0.0 docker compose up -d
+    # The app has no login of its own. By default it's reachable on your home network
+    # at http://<server-ip>:8090, and from outside only through Cloudflare Access.
+    # Never port-forward it on your router. Docker's published ports also bypass ufw.
+    # To make it reachable from this machine only:  BJJ_BIND=127.0.0.1 in a .env file
     ports:
-      - "${BJJ_BIND:-127.0.0.1}:${BJJ_PORT:-8090}:8000"
+      - "${BJJ_BIND:-0.0.0.0}:${BJJ_PORT:-8090}:8000"
     environment:
       TZ: ${TZ:-Europe/London}
     volumes:

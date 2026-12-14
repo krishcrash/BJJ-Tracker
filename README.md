@@ -3,7 +3,7 @@
 A self-hosted, phone-first app for logging BJJ training: what you drilled, what happened in sparring, sticking points, your game, your current focus and questions for your coach. It then shows where you're doing well, where you're stuck and what to work on next.
 
 - One Docker container, with SQLite in a mounted folder (`./data`).
-- No login of its own. It's designed to sit behind **Cloudflare Access**, and by default the port is only reachable from the server itself.
+- No login of its own. It's reachable on your home network at `http://<server-ip>:8090`, and from outside only through **Cloudflare Access**. Don't port-forward it on your router.
 - No AI features, and nothing leaves your server.
 
 ---
@@ -32,12 +32,7 @@ BJJ_DATA_DIR=./data-dev .venv/bin/uvicorn app.main:app --reload
 
 ### Try it on your phone over home Wi-Fi
 
-```bash
-BJJ_BIND=0.0.0.0 docker compose up -d
-# then on the phone: http://<your-laptop-ip>:8090   (find the IP with:  ip -4 addr)
-```
-
-Go back to local-only with a plain `docker compose up -d`.
+Once it's running, open `http://<your-laptop-ip>:8090` on the phone (find the IP with `ip -4 addr`).
 
 ### Demo data (to see the dashboard with something in it)
 
@@ -77,6 +72,7 @@ The database is created in `./data/bjj.sqlite3` on first start, along with the s
 ```
 TZ=Europe/London
 # BJJ_PORT=8090      # host port if 8090 is taken
+# BJJ_BIND=127.0.0.1 # only reachable from the server itself (default: the whole home network)
 ```
 
 ### Cloudflare tunnel and Access
@@ -84,9 +80,9 @@ TZ=Europe/London
 In Cloudflare Zero Trust → Networks → Tunnels → your tunnel → **Public hostname**:
 
 - **Subdomain/domain:** e.g. `bjj.yourdomain.com`
-- **Service:** `HTTP` → `localhost:8090` (use this if `cloudflared` is installed on the server itself)
+- **Service:** `HTTP` → `localhost:8090` if `cloudflared` is installed on the server itself, or `<server-ip>:8090` (e.g. `192.168.1.150:8090`) if `cloudflared` runs in its own Docker container, like any other container.
 
-If `cloudflared` runs in its **own Docker container**, it can't reach the host's `127.0.0.1`. Put both on one Docker network and use `http://bjj:8000` as the service:
+Alternatively, with `cloudflared` in Docker, you can put both containers on one Docker network and use `http://bjj:8000` as the service:
 
 ```yaml
 # compose.override.yaml (next to compose.yaml)
